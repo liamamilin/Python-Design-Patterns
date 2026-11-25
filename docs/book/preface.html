@@ -17,7 +17,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../index.html">导读</a>
+  <a class="guide" href="../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -40,7 +41,7 @@
 <p>所以这本书把顺序倒过来：<strong>不从模式的名称开始，而从它要解决的问题开始。</strong></p>
 <h2 id="每一章是怎样展开的">每一章是怎样展开的<a class="anchor" href="#每一章是怎样展开的" aria-label="本节链接">#</a></h2>
 <p>除了第一部分的基础章节和第五部分的语言章节，每个模式章都沿着同一条路线走：</p>
-<ol><li><strong>一个具体的小任务</strong>：图书馆的还书提醒、租房网站的搜索、温室的温度传感器……每章换一个场景，避免所有例子都是“动物会叫”。</li><li><strong>最简单的写法</strong>：先用普通的 Python 把它写出来。这一步常常就是好代码，书里会明确这样说。</li><li><strong>需求发生变化</strong>：变化是具体的，比如“管理员想先演练一遍”“第二家供应商只提供 JSON”。</li><li><strong>原来的写法在哪里变难</strong>：不是抽象地说“不够灵活”，而是指出具体的错误。大多数章节里，这个错误都有一个测试能稳定地复现。</li><li><strong>新的设计</strong>：先说清楚要把什么放到哪里，再给出 GoF 的模式名称和意图。</li><li><strong>代价与边界</strong>：多了什么，难在哪里，以及<strong>什么时候不该用</strong>。</li><li><strong>Python 角度</strong>：同样的问题，Python 有没有更轻的写法？很多时候有：一个函数、一个字典、一个数据类。</li><li><strong>小结与练习</strong>：练习的答案通常不是“用这个模式”，而是“在这种情况下，要不要用”。</li></ol>
+<ol><li><strong>先玩 2 分钟，建立直觉</strong>：每个模式章开头都有「一句话直觉」和配套的在线交互玩具原型（在线阅读版直接内嵌在章首，也可以去「交互玩具实验室」集中游玩）。先亲手把“无模式代码”玩炸，再切到模式方案，2 分钟就能摸清核心机制，不用硬啃干巴巴的文字。</li><li><strong>一个具体的小任务</strong>：图书馆的还书提醒、租房网站的搜索、温室的温度传感器……每章换一个场景，避免所有例子都是“动物会叫”。</li><li><strong>最简单的写法</strong>：先用普通的 Python 把它写出来。这一步常常就是好代码，书里会明确这样说。</li><li><strong>需求发生变化</strong>：变化是具体的，比如“管理员想先演练一遍”“第二家供应商只提供 JSON”。</li><li><strong>原来的写法在哪里变难</strong>：不是抽象地说“不够灵活”，而是指出具体的错误。大多数章节里，这个错误都有一个测试能稳定地复现。</li><li><strong>新的设计</strong>：先说清楚要把什么放到哪里，再给出 GoF 的模式名称和意图。</li><li><strong>代价与边界</strong>：多了什么，难在哪里，以及<strong>什么时候不该用</strong>。</li><li><strong>Python 角度与一分钟决策卡</strong>：同样的问题，Python 有没有更轻的写法？文末附上「一分钟决策卡」（直觉隐喻 / 必用信号 / 劝退信号 / Python 极简替代），方便随时复盘。</li><li><strong>小结与练习</strong>：练习的答案通常不是“用这个模式”，而是“在这种情况下，要不要用”。</li></ol>
 <h2 id="代码">代码<a class="anchor" href="#代码" aria-label="本节链接">#</a></h2>
 <p>书中所有代码都可以运行，只用 Python 3.11 及以上版本的标准库，不需要安装任何第三方包，也不需要网络。</p>
 <p>每段代码都原样出自本书 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a> 中 <code>examples/</code> 目录里的文件，每章正文中给出的输出都有测试核对。读到某一章时，可以打开对应的示例文件，改一改参数，再运行测试，看看哪些行为变了。这比只读文字有用得多。</p>

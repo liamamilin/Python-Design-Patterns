@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 分钟交互玩具实验室 · Python 设计模式：从问题到方案</title>
+<meta name="description" content="23 种 GoF 设计模式的可交互网页玩具与小游戏原型：每个玩 2 分钟，先亲手把无模式代码玩炸，再切到模式方案彻底悟懂。">
+<meta name="theme-color" content="#16212e">
+<link rel="icon" href="../book/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/assets/book.css">
+<link rel="stylesheet" href="../book/assets/toys.css">
+<script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+  .lab-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 64px; }
+  .lab-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .lab-hero h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); margin: 0 0 6px; }
+  .lab-hero p { margin: 0; color: var(--ink-soft); max-width: 58ch; font-size: .96rem; }
+  .lab-progress { min-width: 240px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .lab-progress-top { display: flex; justify-content: space-between; font-size: .86rem; font-weight: 600; margin-bottom: 6px; }
+  .lab-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 20px; }
+  .lab-search { flex: 1; min-width: 200px; font: inherit; font-size: .92rem; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .lab-shell { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .lab-shell { grid-template-columns: 1fr; } }
+  .lab-list { display: grid; gap: 6px; max-height: calc(100vh - 210px); overflow-y: auto; padding-right: 4px; }
+  @media (max-width: 900px) { .lab-list { max-height: 240px; } }
+  .lab-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; text-align: left; font: inherit; font-size: .88rem;
+    padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink); cursor: pointer;
+    border-left: 4px solid var(--line);
+  }
+  .lab-item[data-cat="create"] { border-left-color: #2f7d5b; }
+  .lab-item[data-cat="struct"] { border-left-color: #7a4fa8; }
+  .lab-item[data-cat="behav"]  { border-left-color: #b5542f; }
+  .lab-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .lab-item.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .lab-item .no { font-family: var(--font-mono); font-size: .78rem; opacity: .75; margin-right: 6px; }
+  .lab-item .chk { font-size: .8rem; color: #2f7d5b; font-weight: 700; }
+  .lab-item.active .chk { color: #8fd0a8; }
+  .lab-stage-wrap { position: sticky; top: calc(var(--bar) + 16px); }
+  .lab-stage-wrap .toy-box { margin-top: 0; }
+  .lab-nav-btns { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+</style>
+</head>
+<body data-root="../book/">
+<header class="bar">
+  <a class="brand" href="../index.html">Python 设计模式<span> · 2 分钟交互实验室</span></a>
+  <a class="guide" href="../book/index.html">📖 阅读全书</a>
+  <a class="guide" href="../index.html" style="margin-left:0">导读首页</a>
+  <button class="theme" type="button" aria-label="切换深浅色">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+  </button>
+</header>
+
+<main class="lab-wrap">
+  <section class="lab-hero">
+    <div>
+      <h1>🎮 2 分钟交互玩具实验室</h1>
+      <p>覆盖全书 23 种 GoF 设计模式。与其啃干巴巴的概念，不如先亲手把“无模式代码”玩炸，再切到模式方案——每个玩具玩 2 分钟就能彻底悟懂核心直觉。</p>
+    </div>
+    <div class="lab-progress">
+      <div class="lab-progress-top"><span>悟懂进度</span><span id="prog-text">0 / 23</span></div>
+      <div class="toy-meter"><div class="toy-meter-fill ok" id="prog-bar" style="width:0%"></div></div>
+    </div>
+  </section>
+
+  <div class="lab-controls">
+    <button type="button" class="toy-btn sm active" data-cat="all">全部 (23)</button>
+    <button type="button" class="toy-btn sm" data-cat="create">创建型 (5)</button>
+    <button type="button" class="toy-btn sm" data-cat="struct">结构型 (7)</button>
+    <button type="button" class="toy-btn sm" data-cat="behav">行为型 (11)</button>
+    <input type="search" id="lab-q" class="lab-search" placeholder="搜索模式或场景（如：浅拷贝、状态机、注入、缓存、打码）" autocomplete="off">
+  </div>
+
+  <div class="lab-shell">
+    <aside class="lab-list" id="lab-list" aria-label="23 个模式玩具列表"></aside>
+    <section class="lab-stage-wrap">
+      <div id="lab-stage"></div>
+      <div class="lab-nav-btns">
+        <button type="button" class="toy-btn" id="btn-prev">← 上一个玩具</button>
+        <button type="button" class="toy-btn primary" id="btn-next">下一个玩具 →</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../book/assets/toys-core.js"></script>
+<script src="../book/assets/toys-part1.js"></script>
+<script src="../book/assets/toys-part2.js"></script>
+<script>
+(function () {
+  document.querySelector(".theme").addEventListener("click", function () {
+    var html = document.documentElement;
+    var dark = html.dataset.theme ? html.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    html.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("dp-theme", html.dataset.theme); } catch (e) {}
+  });
+
+  var T = window.DP_TOYS;
+  var all = T.list();
+  var state = { cat: "all", q: "", activeId: (location.hash || "").slice(1) || (all[0] && all[0].id) };
+  if (!T.get(state.activeId) && all[0]) state.activeId = all[0].id;
+
+  var listEl = document.getElementById("lab-list");
+  var stageEl = document.getElementById("lab-stage");
+  var progText = document.getElementById("prog-text");
+  var progBar = document.getElementById("prog-bar");
+  var qEl = document.getElementById("lab-q");
+
+  function updateProgress() {
+    var n = T.doneCount();
+    progText.textContent = n + " / " + all.length;
+    progBar.style.width = Math.round((n / all.length) * 100) + "%";
+  }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    return all.filter(function (s) {
+      if (state.cat !== "all" && s.cat !== state.cat) return false;
+      if (!q) return true;
+      return (s.num + " " + s.title + " " + s.mission + " " + s.aha).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function renderList() {
+    var items = filtered();
+    listEl.innerHTML = items.length ? items.map(function (s) {
+      var done = T.isDone(s.id);
+      return '<button type="button" class="lab-item' + (s.id === state.activeId ? " active" : "") + '" data-id="' + s.id + '" data-cat="' + s.cat + '">' +
+        '<span><span class="no">' + s.num + '</span>' + T.esc(s.title) + '</span>' +
+        (done ? '<span class="chk">✓</span>' : '') +
+      '</button>';
+    }).join("") : '<div class="toy-muted" style="padding:12px">没有匹配的玩具，换个词试试。</div>';
+    updateProgress();
+  }
+
+  function select(id) {
+    if (!T.get(id)) return;
+    state.activeId = id;
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    T.mount(stageEl, id, { inLab: true });
+    renderList();
+  }
+
+  listEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-id]");
+    if (b) select(b.dataset.id);
+  });
+
+  document.querySelector(".lab-controls").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cat]");
+    if (!b) return;
+    state.cat = b.dataset.cat;
+    Array.prototype.forEach.call(document.querySelectorAll(".lab-controls [data-cat]"), function (x) {
+      x.classList.toggle("active", x === b);
+    });
+    var items = filtered();
+    if (items.length && !items.some(function (x) { return x.id === state.activeId; })) select(items[0].id);
+    else renderList();
+  });
+
+  qEl.addEventListener("input", function () { state.q = qEl.value; renderList(); });
+
+  function step(delta) {
+    var idx = all.findIndex(function (s) { return s.id === state.activeId; });
+    var next = all[(idx + delta + all.length) % all.length];
+    if (next) select(next.id);
+  }
+  document.getElementById("btn-prev").addEventListener("click", function () { step(-1); });
+  document.getElementById("btn-next").addEventListener("click", function () { step(1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+
+  document.addEventListener("dp-toy-progress", renderList);
+  select(state.activeId);
+})();
+</script>
+</body>
+</html>

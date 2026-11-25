@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 26 章 访问者 Visitor · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：一组对象的种类基本固定，但要对它们做的操作越来越多时，新操作应该写在哪里？在 Python 里，match 和 singledispatch 能不能替代访问者？ 前面很多模式都在处理“新增一种东西”：新增一种配送方式、一种比赛、">
+<meta name="description" content="本章要回答：一组对象的种类基本固定，但要对它们做的操作越来越多时，新操作应该写在哪里？在 Python 里，match 和 singledispatch 能不能替代访问者？ 一句话直觉：文章块的类型（标题/段落/图片/代码）基本固定，与其不">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 26 章　访问者 Visitor</h1>
 <blockquote><p>本章要回答：一组对象的种类基本固定，但要对它们做的操作越来越多时，新操作应该写在哪里？在 Python 里，<code>match</code> 和 <code>singledispatch</code> 能不能替代访问者？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：文章块的类型（标题/段落/图片/代码）基本固定，与其不断往每个块类里塞新方法，不如派不同的“巡检员”（字数统计员、无障碍检查员）逐个上门拜访。</p></blockquote>
+<div data-toy="ch26"></div>
 <p>前面很多模式都在处理“新增一种东西”：新增一种配送方式、一种比赛、一个状态。访问者处理的是反方向的问题：<strong>东西的种类很少变，要对它们做的事情却越来越多。</strong></p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个内容平台的文章由几种内容块组成：标题、段落、图片、表格。</p>
@@ -160,6 +164,8 @@
 <p>它根据第一个参数的类型选择实现。和 <code>match</code> 相比，<code>singledispatch</code> 的实现可以分散在不同的模块里注册，别的模块可以为自己定义的新类型补充实现；代价是没有类型检查器的穷尽检查，漏掉的类型只会在运行时走到默认实现，所以默认实现应该抛出异常，而不是返回一个看起来合理的值。</p>
 <p>三种写法的选择：</p>
 <ul><li><strong>元素种类固定、类型都在你手里</strong>：<code>match</code> 加 <code>assert_never</code>。代码最直接，遗漏可以被类型检查器发现。</li><li><strong>别的模块需要为新的类型补充实现</strong>：<code>singledispatch</code>。</li><li><strong>在写一个供别人扩展的框架，使用者习惯面向对象的接口</strong>，或者访问者在遍历中需要积累复杂的状态：经典的访问者类。</li></ul>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：房屋结构固定，按需请不同师傅上门（水电工、保洁、验房师），不用把每种技能都刻进砖头里。</li><li><strong>必用信号</strong>：数据结构/节点种类长期稳定，但针对这棵树的分析、导出、校验操作持续增加。</li><li><strong>劝退信号</strong>：节点种类经常新增（每加一种节点，所有访问者都要改一遍，痛点直接反转）。</li><li><strong>Python 极简替代</strong>：Python 3.10+ 的结构模式匹配 <code>match/case</code> 或标准库 <code>@functools.singledispatch</code> 通常比经典双分派访问者直观得多。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当元素的种类稳定、操作的种类经常增加时，访问者把每种操作集中到一个类里，为每种元素各写一个方法；新增操作不需要修改元素。</li><li>代价是新增元素种类很困难：所有访问者都要修改。这一取舍决定了访问者只适合元素稳定的场合。</li><li>访问者基类用抽象方法强制处理每一种元素，把“漏写”从沉默的错误变成立即的报错。不要在基类里给出“看起来合理”的默认值。</li><li>在 Python 里，<code>match</code> 加 <code>assert_never</code> 或 <code>functools.singledispatch</code> 可以直接按类型分派，通常不需要 <code>accept</code> 这样的双重分派样板。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -173,9 +179,11 @@
 <nav class="pager"><a class="prev" href="../part-04/25-memento.html"><small>上一篇</small>25 备忘录 Memento</a><a class="next" href="../part-04/27-interpreter.html"><small>下一篇</small>27 解释器 Interpreter</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/26-visitor.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-新块漏了一个方法">变化：新块漏了一个方法</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#访问者-把操作从对象中拿出来">访问者：把操作从对象中拿出来</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-match-与-singledispatch">Python 角度：match 与 singledispatch</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-新块漏了一个方法">变化：新块漏了一个方法</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#访问者-把操作从对象中拿出来">访问者：把操作从对象中拿出来</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-match-与-singledispatch">Python 角度：match 与 singledispatch</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

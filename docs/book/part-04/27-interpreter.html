@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 27 章 解释器 Interpreter · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：当规则需要由不写程序的人来编写和修改时，怎样设计一门足够小、足够安全的规则语言？为什么绝不能把用户写的规则交给 eval？ 这是 GoF 23 种模式的最后一个。解释器模式是为一门语言中的每一条语法规则写一个类，再用这些类组成的">
+<meta name="description" content="本章要回答：当规则需要由不写程序的人来编写和修改时，怎样设计一门足够小、足够安全的规则语言？为什么绝不能把用户写的规则交给 eval？ 一句话直觉：把运营写的规则（如 age &gt;= 18 and vip）拆成一棵受控的迷你语法树自己求值——">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 27 章　解释器 Interpreter</h1>
 <blockquote><p>本章要回答：当规则需要由不写程序的人来编写和修改时，怎样设计一门足够小、足够安全的规则语言？为什么绝不能把用户写的规则交给 <code>eval</code>？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：把运营写的规则（如 <code>age &gt;= 18 and vip</code>）拆成一棵受控的迷你语法树自己求值——永远不要偷懒喂给 <code>eval()</code> 把服务器拱手让人。</p></blockquote>
+<div data-toy="ch27"></div>
 <p>这是 GoF 23 种模式的最后一个。解释器模式是为一门<strong>语言</strong>中的每一条语法规则写一个类，再用这些类组成的树来计算结果。听起来像在写编译器，但它要解决的问题很日常：<strong>让规则变成数据</strong>，由使用者自己填写，而不是每次都找程序员改代码。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一所大学的学生活动平台，每个活动都有报名资格。比如天文观测营：</p>
@@ -138,6 +142,8 @@ atom := 数字 | "字符串" | 字段名 | "(" expr ")"</code></pre></div>
 <p>两种做法如何选：</p>
 <ul><li><strong>规则语法和 Python 表达式很接近，使用者是技术人员</strong>：<code>ast</code> 加白名单，代码最少。</li><li><strong>规则面向非技术人员，需要中文关键字、更友好的错误信息，或者和 Python 不同的语法</strong>：自己定义语言，用本章的解释器类加一个小解析器。</li></ul>
 <p>无论哪一种，<strong>都不要调用 <code>eval</code></strong>。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：只认白名单词汇的“迷你规则翻译官”——把简单条件公式拆成树来算，看到陌生或恶意代码立刻拒收。</li><li><strong>必用信号</strong>：业务人员需要频繁配置极小的受控规则表达式（如资格过滤、折扣条件），且不能每次改规则都发版。</li><li><strong>劝退信号</strong>：语法开始需要循环、变量赋值、函数定义或复杂报错——立刻换成熟的规则引擎或解析库，别手写编译器。</li><li><strong>Python 极简替代</strong>：用 <code>dataclass</code> 表示少量 AST 节点配合递归求值函数（或基于 <code>ast.parse</code> 做严格白名单节点求值），绝不使用裸 <code>eval()</code>。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当规则需要由非程序员编写，而且规则的结构需要自由组合时，可以设计一门小语言：为语法的每条规则写一个类，句子解析成由这些类组成的树，再递归求值。这就是解释器模式。</li><li>解释器模式只描述怎样表示和计算句子；把文字变成树，需要另外写解析器。</li><li>不可信的输入绝不能交给 <code>eval</code>/<code>exec</code>，限制 <code>__builtins__</code> 也不能使其安全。安全应该来自语言本身没有危险的操作。</li><li>在 Python 里，如果规则语法是 Python 表达式的子集，可以用 <code>ast.parse</code> 解析，再用严格的白名单检查和自己写的求值函数代替 <code>eval</code>。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -152,8 +158,10 @@ atom := 数字 | "字符串" | 字段名 | "(" expr ")"</code></pre></div>
 <nav class="pager"><a class="prev" href="../part-04/26-visitor.html"><small>上一篇</small>26 访问者 Visitor</a><a class="next" href="../part-05/28-functions-as-design-tools.html"><small>下一篇</small>28 函数就是一种设计工具</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/27-interpreter.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#解释器-为语法的每条规则写一个类">解释器：为语法的每条规则写一个类</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-借用-ast-解析-但不要用-eval-执行">Python 角度：借用 ast 解析，但不要用 eval 执行</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#解释器-为语法的每条规则写一个类">解释器：为语法的每条规则写一个类</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-借用-ast-解析-但不要用-eval-执行">Python 角度：借用 ast 解析，但不要用 eval 执行</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 </body>
 </html>

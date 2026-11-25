@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 09 章 单例 Singleton · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：程序里某样东西只能有一份时，真的需要一个“只能创建一次的类”吗？“唯一”到底是在什么范围内唯一？ 单例大概是最容易学会、也最容易被滥用的模式。它的写法只有几行，但这几行背后藏着三个问题：唯一的范围有多大；第二次“创建”时发生了什">
+<meta name="description" content="本章要回答：程序里某样东西只能有一份时，真的需要一个“只能创建一次的类”吗？“唯一”到底是在什么范围内唯一？ 一句话直觉：大家需要共用同一个取号机，不等于这个类全宇宙只能造一个——而且单进程单例一遇多进程就会瞬间撞号。 单例大概是最容易学会">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第二部分 · 创建对象（GoF 创建型）</p>
 <h1>第 09 章　单例 Singleton</h1>
 <blockquote><p>本章要回答：程序里某样东西只能有一份时，真的需要一个“只能创建一次的类”吗？“唯一”到底是在什么范围内唯一？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：大家需要共用同一个取号机，不等于这个类全宇宙只能造一个——而且单进程单例一遇多进程就会瞬间撞号。</p></blockquote>
+<div data-toy="ch09"></div>
 <p>单例大概是最容易学会、也最容易被滥用的模式。它的写法只有几行，但这几行背后藏着三个问题：唯一的范围有多大；第二次“创建”时发生了什么；以及测试怎么办。这一章从一个必须唯一的东西开始，把这三个问题逐个摆出来。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一家银行网点要做一个排队取号程序。号码从 <code>A001</code> 开始依次递增：</p>
@@ -162,6 +166,8 @@ default_machine = TicketMachine()</code></pre></div>
 <p>它的局限和单例一样：仍然是全局状态，测试时仍然可能互相影响，范围仍然只在一个进程内。另外有一个容易踩到的坑：如果同一个文件既被当作脚本直接运行（模块名是 <code>__main__</code>），又被别的模块用包名导入，Python 会把它当作<strong>两个不同的模块</strong>，各执行一次，<code>default_machine</code> 也就有了两个。</p>
 <p>三种写法的选择：</p>
 <ul><li><strong>默认做法</strong>：普通的类，在启动时创建一次，通过参数传给需要的对象。</li><li><strong>小脚本、确实全进程只需要一个、而且不太需要测试</strong>：模块级对象就够了。</li><li><strong>经典单例（改写 <code>__new__</code>）</strong>：几乎没有必须用它的场合。如果你在维护的代码已经这样写了，至少要确认初始化不会被重复执行，创建过程有锁保护，并且清楚它只在一个进程内有效。</li></ul>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：银行大厅和手机预约共用同一台取号机；但一旦扩成多进程，内存里的单例就各自为政。</li><li><strong>必用信号</strong>：极少需要经典 <code>__new__</code> 单例；真正的需求几乎总是“多处共享同一个实例”或“跨进程唯一状态”。</li><li><strong>劝退信号</strong>：需要写单元测试（全局状态会污染测试）、未来可能出现第二个队列（如对公窗口 B 号段），或部署在多进程/多机环境。</li><li><strong>Python 极简替代</strong>：首选启动时创建一次再通过参数传入（依赖注入）；小脚本直接用模块级对象；跨进程请交给 SQLite/Redis 等外部存储。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>“大家要共用同一个对象”是常见需求；“这个类只能被实例化一次”很少是真正的约束。不要把前者误当成后者。</li><li>在 Python 里改写 <code>__new__</code> 实现单例时，<code>__init__</code> 仍会在每次调用时执行，这是最常见的错误。创建和修改都需要锁，才能在多线程下保持正确。</li><li>单例只在一个进程内唯一。多进程或多台机器之间的唯一性，必须把状态放到进程之外，比如数据库。</li><li>优先在一个地方创建对象，再把它传给需要的人；小程序里，模块级对象是 Python 天然的单例。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -175,8 +181,10 @@ default_machine = TicketMachine()</code></pre></div>
 <nav class="pager"><a class="prev" href="../part-02/08-prototype.html"><small>上一篇</small>08 原型 Prototype</a><a class="next" href="../part-03/10-adapter.html"><small>下一篇</small>10 适配器 Adapter</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-02/09-singleton.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法-以及第一个问题">不用模式的写法，以及第一个问题</a></li><li><a href="#单例-让类自己保证唯一">单例：让类自己保证唯一</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-创建一次-传给需要的人">Python 角度：创建一次，传给需要的人</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法-以及第一个问题">不用模式的写法，以及第一个问题</a></li><li><a href="#单例-让类自己保证唯一">单例：让类自己保证唯一</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-创建一次-传给需要的人">Python 角度：创建一次，传给需要的人</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 </body>
 </html>

@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 05 章 工厂方法 Factory Method · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：当“创建哪种对象”的决定随具体情况而变时，这个决定应该放在哪里？简单工厂函数和 GoF 工厂方法有什么区别？ “工厂”是 Python 开发者最常听到的设计词汇之一，也是最常被用混的一个。这一章先从一个不需要任何模式的小程序开始">
+<meta name="description" content="本章要回答：当“创建哪种对象”的决定随具体情况而变时，这个决定应该放在哪里？简单工厂函数和 GoF 工厂方法有什么区别？ 一句话直觉：父类把“干活的流程”定死，但把“具体造哪个工具”留成一道填空题，交由每个子类自己填。 “工厂”是 Pyth">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第二部分 · 创建对象（GoF 创建型）</p>
 <h1>第 05 章　工厂方法 Factory Method</h1>
 <blockquote><p>本章要回答：当“创建哪种对象”的决定随具体情况而变时，这个决定应该放在哪里？简单工厂函数和 GoF 工厂方法有什么区别？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：父类把“干活的流程”定死，但把“具体造哪个工具”留成一道填空题，交由每个子类自己填。</p></blockquote>
+<div data-toy="ch05"></div>
 <p>“工厂”是 Python 开发者最常听到的设计词汇之一，也是最常被用混的一个。这一章先从一个不需要任何模式的小程序开始，一步步走到真正需要工厂方法的地方，并且说清楚每一步叫什么、不叫什么。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个小团队用一份任务清单跟踪工作：</p>
@@ -212,6 +216,8 @@
 <p>那么，什么时候还值得用经典的工厂方法？</p>
 <ul><li>共同流程比较长，子类除了“创建什么”，还要定制好几个步骤，而且这些步骤之间有约束。这时把它们组织在一个子类里，比传一长串参数更清楚。这其实已经和<a href="../part-04/21-template-method.html">第 21 章</a>的模板方法很接近，工厂方法常常就是模板方法中“负责创建”的那一步。</li><li>你在写一个框架或库，希望别人通过<strong>继承</strong>来扩展，而且这种扩展方式是使用者熟悉的约定。</li><li>产品的选择确实是这种类型的<strong>固有属性</strong>，而不是调用时的配置。</li></ul>
 <p>如果以上都不满足，先用“把类当参数传进去”的写法。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：固定流程的流水线，但“拿哪把工具”留给各条产线自己决定。</li><li><strong>必用信号</strong>：多个类型共享同一套主流程，且各自天生绑定不同的产品类型，需要允许外部通过新增类型来扩展。</li><li><strong>劝退信号</strong>：只是根据字符串参数挑一个对象（用简单工厂函数即可），或者“流程类型”和“产品格式”会互相自由组合（会引发子类爆炸）。</li><li><strong>Python 极简替代</strong>：Python 的类本身就是可调用对象，直接把类或工厂函数作为参数传进主流程函数（如 <code>build_document(..., make_renderer=HtmlRenderer)</code>）。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>创建什么对象的决定，最开始可以就是一个 <code>if</code>；在多处重复时，提取成一个简单工厂函数。简单工厂函数很有用，但它不是 GoF 模式。</li><li>GoF 工厂方法：父类定义流程并调用一个创建方法，子类重写这个方法来决定创建哪种产品。它适合“创建是流程中的一步，而创建的种类由子类决定”的情况。</li><li>工厂方法的代价是继承带来的间接性，以及当产品选择和子类类型是两个独立维度时的组合爆炸。</li><li>在 Python 里，类本身就是工厂，直接把类或函数当参数传递，往往比工厂方法更简单。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -225,9 +231,11 @@
 <nav class="pager"><a class="prev" href="../part-01/04-choosing-a-pattern.html"><small>上一篇</small>04 从问题选择模式</a><a class="next" href="../part-02/06-abstract-factory.html"><small>下一篇</small>06 抽象工厂 Abstract Factory</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-02/05-factory-method.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#第一次变化-选择格式的代码出现在多处">第一次变化：选择格式的代码出现在多处</a></li><li><a href="#第二次变化-创建的决定随文档类型而变">第二次变化：创建的决定随文档类型而变</a></li><li><a href="#工厂方法-让子类决定创建什么">工厂方法：让子类决定创建什么</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-类本身就是工厂">Python 角度：类本身就是工厂</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#第一次变化-选择格式的代码出现在多处">第一次变化：选择格式的代码出现在多处</a></li><li><a href="#第二次变化-创建的决定随文档类型而变">第二次变化：创建的决定随文档类型而变</a></li><li><a href="#工厂方法-让子类决定创建什么">工厂方法：让子类决定创建什么</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-类本身就是工厂">Python 角度：类本身就是工厂</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

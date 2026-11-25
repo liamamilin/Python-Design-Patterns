@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 19 章 命令 Command · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：怎样把“一次操作”变成一个可以保存、排队、撤销、重试的东西？撤销、幂等和重试有什么区别？哪些操作根本撤销不了？ 很多人第一次听说命令模式，是在“撤销”的语境里。撤销确实是它最有名的用途，但命令模式的本质更朴素：把一个请求变成一个">
+<meta name="description" content="本章要回答：怎样把“一次操作”变成一个可以保存、排队、撤销、重试的东西？撤销、幂等和重试有什么区别？哪些操作根本撤销不了？ 一句话直觉：把“动作”写成一张纸质工单（命令对象）——能排队、能留底、能撕单撤销；但像“已发出的邮件”这种外部副作用">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 19 章　命令 Command</h1>
 <blockquote><p>本章要回答：怎样把“一次操作”变成一个可以保存、排队、撤销、重试的东西？撤销、幂等和重试有什么区别？哪些操作根本撤销不了？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：把“动作”写成一张纸质工单（命令对象）——能排队、能留底、能撕单撤销；但像“已发出的邮件”这种外部副作用，撕单也收不回来。</p></blockquote>
+<div data-toy="ch19"></div>
 <p>很多人第一次听说命令模式，是在“撤销”的语境里。撤销确实是它最有名的用途，但命令模式的本质更朴素：<strong>把一个请求变成一个对象</strong>。一旦请求成了对象，它就可以被记录、排队、撤销、重发。这一章会把这几种用途分开讲，因为它们是<strong>不同的问题</strong>，常被混为一谈。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个五金配件的小仓库，用一个程序管理库存。库存就是一个字典：配件编号 → 数量。入库、出库是两个函数：</p>
@@ -183,6 +187,8 @@
 <p>两种写法如何选？</p>
 <ul><li><strong>数据加函数</strong>：命令种类不多、执行逻辑集中在一个地方时更简单，也更容易序列化保存。</li><li><strong>命令对象自带 <code>execute</code>／<code>undo</code></strong>：命令种类多、由不同的人或模块提供，每种命令的执行逻辑差别很大时，让每个类自己负责更好。新加一种命令不用修改中心的 <code>apply</code> 函数。</li></ul>
 <p>对于“只是延后执行一次”的简单场景，一个函数（或 <code>functools.partial</code> 包好参数的函数）就是一个命令。把它放进列表，以后依次调用，就是一个最简单的命令队列。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：餐厅点菜单——把口头动作变成纸质单据，才能排队、记账、退单（但炒好端出去的菜没法瞬间变回生肉）。</li><li><strong>必用信号</strong>：需要撤销/重做历史栈、操作队列、日志审计、延迟执行或幂等重试。</li><li><strong>劝退信号</strong>：只是同步调一下函数就完事，完全不需要排队、记录或撤销。</li><li><strong>Python 极简替代</strong>：不需要撤销时，一个闭包或 <code>functools.partial</code> 就是最轻的命令；需要成对的 <code>execute/undo</code> 时再用 <code>dataclass</code> 命令对象。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>命令模式把一次操作变成一个对象，于是操作可以被记录、排队、撤销和重放。</li><li>撤销、幂等和重试是三个不同的问题：撤销让效果消失；幂等让重复执行不产生额外效果；重试是再执行一次的行为，幂等让它变得安全。</li><li>撤销所需的信息可能要在执行时才能得到，命令需要把它保存下来。对外部世界的很多操作根本无法撤销，它们会成为撤销历史中的一道墙。</li><li>在 Python 里，命令可以是不可变的数据，执行时返回反向命令；命令作为数据还可以保存成日志，用来重放和排查。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -196,9 +202,11 @@
 <nav class="pager"><a class="prev" href="../part-04/18-observer.html"><small>上一篇</small>18 观察者 Observer</a><a class="next" href="../part-04/20-state.html"><small>下一篇</small>20 状态 State</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/19-command.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-三个新需求">变化：三个新需求</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#命令-把操作变成对象">命令：把操作变成对象</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-命令就是数据">Python 角度：命令就是数据</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-三个新需求">变化：三个新需求</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#命令-把操作变成对象">命令：把操作变成对象</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-命令就是数据">Python 角度：命令就是数据</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

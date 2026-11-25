@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 18 章 观察者 Observer · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：一个对象的状态变了，好几个别的对象需要做出反应，怎样让它不必知道这些对象是谁？通知的顺序、出错和退订，又该怎样约定？ 观察者的基本思想一句话就能说完：“有变化时，通知所有订阅了的人。”它的写法也只有十几行。但正因为简单，它最容易">
+<meta name="description" content="本章要回答：一个对象的状态变了，好几个别的对象需要做出反应，怎样让它不必知道这些对象是谁？通知的顺序、出错和退订，又该怎样约定？ 一句话直觉：温度传感器只管对着广播站喊“现在 35 度了！”，至于排风扇、日志本还是告警器要怎么反应，传感器一">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 18 章　观察者 Observer</h1>
 <blockquote><p>本章要回答：一个对象的状态变了，好几个别的对象需要做出反应，怎样让它不必知道这些对象是谁？通知的顺序、出错和退订，又该怎样约定？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：温度传感器只管对着广播站喊“现在 35 度了！”，至于排风扇、日志本还是告警器要怎么反应，传感器一个都不认识。</p></blockquote>
+<div data-toy="ch18"></div>
 <p>观察者的基本思想一句话就能说完：“有变化时，通知所有订阅了的人。”它的写法也只有十几行。但正因为简单，它最容易留下没想清楚的问题：通知按什么顺序？某个订阅者出错了，其他人还通知不通知？通知进行到一半时有人退订，会发生什么？这一章会把这些问题一个个摆出来，并且给出<strong>明确的约定</strong>。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个育苗温室装了温度传感器，每隔几分钟读一次温度。每次读数，要做三件事：</p>
@@ -159,6 +163,8 @@
     house.record(<span class="n">31</span>)</code></pre></div>
 <p><code>readings</code> 是 <code>[28]</code>，取消订阅之后的读数不再收到。返回取消函数的好处是：调用方不需要保留“自己订阅了什么”的引用，拿着 <code>stop</code> 就能退订；重复调用也不会出错（测试 <code>test_connect_returns_disconnect</code>）。</p>
 <p>标准库里也有观察者的影子。<code>logging</code> 模块中，一个 <code>Logger</code> 可以挂上多个 <code>Handler</code>，每条日志会依次交给这些处理器：写文件、打印到屏幕、发邮件。日志产生的地方不需要知道日志最终去了哪里，这正是观察者的思想。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：公众号群发——作者只管发文，谁订阅谁收到，新增粉丝不用改作者代码。</li><li><strong>必用信号</strong>：一个核心状态变化要触发多个彼此独立的下游动作，且下游列表会随需求增删。</li><li><strong>劝退信号</strong>：下游只有固定的一两个强依赖步骤，或者通知链路层层套娃导致难以追踪谁改了什么。</li><li><strong>Python 极简替代</strong>：维护一个回调列表 <code>list[Callable]</code>（通知时遍历快照，用 <code>ExceptionGroup</code> 隔离错误），订阅时返回退订函数。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当一个对象的变化需要引起若干其他对象的反应，而“谁需要反应”经常变化时，观察者让目标只维护一个订阅者列表，状态变化时通知它们。</li><li>观察者最容易出问题的地方不在结构，而在没说清楚的约定：通知顺序、通知中订阅和退订的效果、订阅者出错时怎么办、订阅者的生命周期。这些都要明确写下来，并用测试固定。</li><li>本章的约定是：按订阅顺序；遍历快照；逐个隔离错误，最后用 <code>ExceptionGroup</code> 一起报告。这是一种合理的选择，不是唯一的选择。</li><li>在 Python 里，订阅者可以就是一个函数；让订阅返回一个取消函数，可以简化生命周期管理。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -172,9 +178,11 @@
 <nav class="pager"><a class="prev" href="../part-04/17-strategy.html"><small>上一篇</small>17 策略 Strategy</a><a class="next" href="../part-04/19-command.html"><small>下一篇</small>19 命令 Command</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/18-observer.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-关心温度的人越来越多">变化：关心温度的人越来越多</a></li><li><a href="#观察者-让关心的人自己来订阅">观察者：让关心的人自己来订阅</a></li><li><a href="#把约定写清楚">把约定写清楚</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-订阅者就是一个函数">Python 角度：订阅者就是一个函数</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-关心温度的人越来越多">变化：关心温度的人越来越多</a></li><li><a href="#观察者-让关心的人自己来订阅">观察者：让关心的人自己来订阅</a></li><li><a href="#把约定写清楚">把约定写清楚</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-订阅者就是一个函数">Python 角度：订阅者就是一个函数</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

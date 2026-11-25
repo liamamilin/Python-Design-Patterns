@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 24 章 中介者 Mediator · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：一组对象彼此牵连，改一个就要影响好几个时，怎样避免它们互相引用、织成一张谁也理不清的网？ 第 18 章的观察者处理“一个对象变了，通知许多对象”。这一章的情况更纠缠：许多对象之间互相影响，每一个都可能是变化的起点，也可能是被影响">
+<meta name="description" content="本章要回答：一组对象彼此牵连，改一个就要影响好几个时，怎样避免它们互相引用、织成一张谁也理不清的网？ 一句话直觉：别让机场里的飞机互相喊话协调起降——所有控件只向中间的“塔台”（中介者）汇报变化，由塔台统一调度谁显示、谁禁用。 第 18 章">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 24 章　中介者 Mediator</h1>
 <blockquote><p>本章要回答：一组对象彼此牵连，改一个就要影响好几个时，怎样避免它们互相引用、织成一张谁也理不清的网？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：别让机场里的飞机互相喊话协调起降——所有控件只向中间的“塔台”（中介者）汇报变化，由塔台统一调度谁显示、谁禁用。</p></blockquote>
+<div data-toy="ch24"></div>
 <p><a href="18-observer.html">第 18 章</a>的观察者处理“一个对象变了，通知许多对象”。这一章的情况更纠缠：<strong>许多对象之间互相影响</strong>，每一个都可能是变化的起点，也可能是被影响的一方。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个机票预订页面上有这些控件：出发地、目的地、出发日期、“往返”复选框、返程日期、护照号码栏、查询按钮。它们之间有联动规则：</p>
@@ -128,6 +132,8 @@
 <ul><li><strong>测试极其简单</strong>：构造一份 <code>FormValues</code>，检查返回的 <code>UiState</code>。不需要创建控件，不需要模拟用户的操作顺序。</li><li><strong>规则和界面完全分开</strong>：同一个函数可以用于网页、手机应用，甚至用于服务器端检查提交的数据是否合理。</li><li><strong>没有“更新顺序”的问题</strong>：没有什么被修改，所以也不存在先改谁后改谁。</li></ul>
 <p>这正是<a href="../part-01/01-data-and-processing.html">第 01 章</a>里“数据与处理分开”的又一次应用。很多现代界面框架也采用了类似的思路：界面是状态的函数，状态变了，就重新计算界面应该是什么样子。</p>
 <p>那么中介者对象还有用吗？有。总得有一个地方，在用户改动控件时收集最新的表单内容、调用 <code>ui_state</code>、再把结果应用到真实的控件上。这个“地方”就是中介者，只不过它变得很薄：联动规则本身交给了纯函数，中介者只负责“收集、计算、应用”。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：机场控制塔台——把 N 个控件两两互连的蜘蛛网，收拢成所有控件只连塔台的星形结构。</li><li><strong>必用信号</strong>：表单控件或协作组件之间互相持有引用，改一个交互规则要顺着一串回调跳好几个类。</li><li><strong>劝退信号</strong>：只有两三个组件简单联动，或者把所有业务逻辑都塞进中介者导致它膨胀成“上帝对象”。</li><li><strong>Python 极简替代</strong>：在状态清晰时，直接由一个纯函数根据当前表单状态重新计算所有字段的可见性与可用状态（派生状态），比事件互调更难出错。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当一组对象互相影响、每一个都可能是变化的起点时，中介者让它们只和一个中心对象通信，由它集中管理所有协作规则。</li><li>中介者把复杂度集中起来，而不是消除它。中心对象可能变大，需要按主题拆分。</li><li>“任何变化都从完整状态重算全部规则”的写法，可以避免按变化路径更新时漏掉某条路径。</li><li>在 Python 里，如果联动状态只取决于当前的内容，把规则写成纯函数，中介者只负责收集输入和应用结果。规则更容易测试，也可以在不同界面之间复用。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -142,9 +148,11 @@
 <nav class="pager"><a class="prev" href="../part-04/23-iterator.html"><small>上一篇</small>23 迭代器 Iterator</a><a class="next" href="../part-04/25-memento.html"><small>下一篇</small>25 备忘录 Memento</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/24-mediator.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-规则越多-漏洞越多">变化：规则越多，漏洞越多</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#中介者-控件只和表单说话">中介者：控件只和表单说话</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-联动状态是一个纯函数">Python 角度：联动状态是一个纯函数</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-规则越多-漏洞越多">变化：规则越多，漏洞越多</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#中介者-控件只和表单说话">中介者：控件只和表单说话</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-联动状态是一个纯函数">Python 角度：联动状态是一个纯函数</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

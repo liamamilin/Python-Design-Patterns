@@ -420,7 +420,7 @@ TEMPLATE = """<!DOCTYPE html>
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="{up}assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{up}assets/book.css">
-<script>try{{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
+{toy_css}<script>try{{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 </head>
 <body data-root="{up}">
 <a class="skip" href="#content">跳到正文</a>
@@ -429,7 +429,8 @@ TEMPLATE = """<!DOCTYPE html>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="{up}index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="{up}../index.html">导读</a>
+  <a class="guide" href="{up}../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="{up}../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -453,7 +454,7 @@ TEMPLATE = """<!DOCTYPE html>
   {pagetoc}
 </div>
 <script src="{up}assets/book.js"></script>
-{mermaid}</body>
+{toy_js}{mermaid}</body>
 </html>
 """
 
@@ -475,6 +476,28 @@ def build(out: Path) -> list[Path]:
         up = "../" * page.depth
         description = next((t for _, _, t in page.sections if t), "")[:120]
         kicker = f'<p class="kicker">{html.escape(page.part)}</p>\n' if page.part else ""
+        toy_css = ""
+        toy_js = ""
+        ch_match = re.match(r"^(\d\d)-", page.src.name)
+        if ch_match and 5 <= int(ch_match.group(1)) <= 27:
+            ch_num = int(ch_match.group(1))
+            toy_id = f"ch{ch_num:02d}"
+            toy_part = "toys-part1.js" if ch_num <= 16 else "toys-part2.js"
+            mount_html = f'<div data-toy="{toy_id}"></div>'
+            if "</blockquote>" in body:
+                idx_bq = body.rfind("</blockquote>", 0, body.find("<h2") if "<h2" in body else len(body))
+                if idx_bq != -1:
+                    pos = idx_bq + len("</blockquote>")
+                    body = body[:pos] + "\n" + mount_html + body[pos:]
+                else:
+                    body = mount_html + "\n" + body
+            else:
+                body = mount_html + "\n" + body
+            toy_css = f'<link rel="stylesheet" href="{up}assets/toys.css">\n'
+            toy_js = (
+                f'<script src="{up}assets/toys-core.js"></script>\n'
+                f'<script src="{up}assets/{toy_part}"></script>\n'
+            )
         mermaid = ""
         if page.has_mermaid:
             mermaid = f'<script src="{MERMAID}"></script>\n<script src="{up}assets/diagrams.js"></script>\n'
@@ -483,6 +506,7 @@ def build(out: Path) -> list[Path]:
             title=html.escape(title),
             description=html.escape(description),
             up=up,
+            toy_css=toy_css,
             sidebar=sidebar(page, toc),
             kicker=kicker,
             body=body,
@@ -491,6 +515,7 @@ def build(out: Path) -> list[Path]:
             repo=REPO,
             source=BLOB + page.src.relative_to(ROOT).as_posix(),
             pagetoc=page_toc(page),
+            toy_js=toy_js,
             mermaid=mermaid,
         )
         target = out / page.rel

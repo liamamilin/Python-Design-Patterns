@@ -266,6 +266,7 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--i
   <div class="topnav-inner">
     <a class="brand" href="#top">设计模式<span>·</span>指南</a>
     <div class="navlinks">
+      <a href="playground/index.html">🎮 交互实验室</a>
       <a href="book/index.html">阅读全书</a>
       <a href="#method">方法</a>
       <a href="#roadmap">路线图</a>
@@ -279,15 +280,16 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--i
 </nav>
 
 <header class="hero wrap" id="top">
-  <span class="eyebrow">在线阅读指南 · Python 3.11+</span>
+  <span class="eyebrow">在线阅读指南 + 23 个交互玩具 · Python 3.11+</span>
   <h1>Python 设计模式：<br>从问题到方案</h1>
-  <p class="sub">理解设计模式为什么存在、何时使用，以及 Python 还能怎样做。</p>
+  <p class="sub">先玩 2 分钟交互原型建立直觉，再读代码理解模式为什么存在、何时使用，以及 Python 还能怎样做。</p>
   <blockquote>这不是一本让人背诵 23 个设计模式的书，而是一本让读者学会判断：面对具体的程序问题，是否需要一个模式，以及为什么。</blockquote>
   <div class="status-row" aria-label="写作进度">
-    <span class="pill"><span class="dot todo"></span>34 章全文可在线阅读，仍在审阅，内容可能微调</span>
+    <span class="pill"><span class="dot todo"></span>34 章全文在线阅读 · 全 23 种 GoF 模式均配 2 分钟交互玩具与一分钟决策卡</span>
   </div>
   <div class="cta">
-    <a class="btn" href="book/preface.html">开始阅读全书</a>
+    <a class="btn" href="playground/index.html">🎮 进入 2 分钟交互实验室</a>
+    <a class="btn ghost" href="book/preface.html">开始阅读全书</a>
     <a class="btn ghost" href="#lookup">从你的问题开始</a>
     <a class="btn ghost" href="#roadmap">浏览 34 章路线图</a>
   </div>
@@ -496,18 +498,19 @@ UrgentJob().run("系统告警")  →  SMS: 系统告警</div></div>
   <div class="wrap">
     <span class="eyebrow">05 · 每个模式章</span>
     <h2 id="standard-h">每一章你会读到什么</h2>
-    <p class="lead prose">每个模式章都会讲清下面八件事。顺序和篇幅因模式而异，但“为什么需要它”和“什么时候不该用它”（高亮的两项）每章都有。</p>
+    <p class="lead prose">每个模式章开头先配「一句话直觉」和 2 分钟可交互网页玩具，正文沿用八步推导，文末再附「一分钟决策卡」。其中“为什么需要它”和“什么时候不该用它”（高亮的两项）每章都有。</p>
     <div class="std">
+      <div><span class="i">0</span><b>2 分钟交互玩具 + 一句话直觉</b><p>先亲手把无模式代码玩炸，再切到模式方案建立体感，不再一上来就硬啃代码。</p></div>
       <div><span class="i">1</span><b>眼前的任务</b><p>一个具体的小场景：谁要做什么，输入和输出是什么。</p></div>
       <div><span class="i">2</span><b>不用模式的写法</b><p>最简单的可运行 Python，它已经能解决当前问题。</p></div>
       <div class="must"><span class="i">3</span><b>需求变了</b><p>新增一条真实要求，指出原写法具体要改哪几处代码。</p></div>
       <div><span class="i">4</span><b>新的组织方式</b><p>谁负责什么发生了哪些调整；必要时配一张数据流或关系图。</p></div>
       <div><span class="i">5</span><b>代码与验证</b><p>完整可运行的例子，带测试，覆盖原需求和变化后的需求。</p></div>
       <div class="must"><span class="i">6</span><b>代价与边界</b><p>多出来的类、间接层和测试成本，以及一个不该用这个模式的小问题。</p></div>
-      <div><span class="i">7</span><b>Python 还能怎么写</b><p>函数、数据类、内置协议或标准库能否更简洁？更简洁就直接用。</p></div>
-      <div><span class="i">8</span><b>练习</b><p>换一个新情境，由你判断用还是不用；给出思路，不给唯一答案。</p></div>
+      <div><span class="i">7</span><b>Python 还能怎么写 + 一分钟决策卡</b><p>函数、数据类、内置协议能否更简洁，并用四维速查卡总结直觉隐喻、必用/劝退信号与极简替代。</p></div>
+      <div><span class="i">8</span><b>练习与小结</b><p>换一个新情境，由你判断用还是不用；给出思路，不给唯一答案。</p></div>
     </div>
-    <p class="arrow-note prose">每章末尾还有一段简短小结。</p>
+    <p class="arrow-note prose">所有 23 个交互玩具既内嵌在对应章节开头，也可以在 <a href="playground/index.html">交互实验室</a> 里集中闯关。</p>
   </div>
 </section>
 
@@ -635,7 +638,7 @@ UrgentJob().run("系统告警")  →  SMS: 系统告警</div></div>
       html += '<li class="ch' + (isGof ? ' k-' + p.kind + ' gof' : '') + '" id="ch-' + c[0] + '">' +
         '<span class="num"><a href="#ch-' + c[0] + '" aria-label="第 ' + c[0] + ' 章链接">' + c[0] + '</a></span>' +
         '<span class="t"><a class="read" href="' + FILES[c[0]] + '">' + esc(c[1]) + '</a>' + (c[2] ? '<span class="en">' + esc(c[2]) + '</span>' : '') +
-        (isGof ? '<span class="tag cat-' + p.kind + '">' + KIND_LABEL[p.kind] + '</span>' : '') + '</span>' +
+        (isGof ? '<span class="tag cat-' + p.kind + '">' + KIND_LABEL[p.kind] + '</span><a class="tag" style="text-decoration:none;color:var(--accent)" href="playground/index.html#ch' + c[0] + '">🎮 玩 2 分钟</a>' : '') + '</span>' +
         '<span class="d">' + esc(c[3]) + '</span></li>';
     });
     html += '</ol></div>';

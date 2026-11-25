@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 23 章 迭代器 Iterator · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：怎样逐个访问一组元素，而不必关心它们存放在哪里、怎样取回？Python 已经把迭代器做进了语言，我们还需要知道什么？ 迭代器是 GoF 23 种模式中，被 Python 完全吸收进语言的一个。每一个 for 循环背后都是迭代器协">
+<meta name="description" content="本章要回答：怎样逐个访问一组元素，而不必关心它们存放在哪里、怎样取回？Python 已经把迭代器做进了语言，我们还需要知道什么？ 一句话直觉：分页云相册不用一口气把一万张全拉进内存——给调用方一个“按需翻页的传送带”，要一张给一张，随时叫停">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 23 章　迭代器 Iterator</h1>
 <blockquote><p>本章要回答：怎样逐个访问一组元素，而不必关心它们存放在哪里、怎样取回？Python 已经把迭代器做进了语言，我们还需要知道什么？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：分页云相册不用一口气把一万张全拉进内存——给调用方一个“按需翻页的传送带”，要一张给一张，随时叫停就省下后面所有流量。</p></blockquote>
+<div data-toy="ch23"></div>
 <p>迭代器是 GoF 23 种模式中，被 Python <strong>完全吸收进语言</strong>的一个。每一个 <code>for</code> 循环背后都是迭代器协议。所以这一章不是教你“怎样实现迭代器模式”，而是讲清楚：Python 的迭代器协议是什么，什么时候需要自己写一个迭代器，以及“按需取用”能带来什么。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个家庭照片整理程序，要从云相册里找照片。云相册的接口是<strong>分页</strong>的：每次请求返回一页，每页 20 张，翻过最后一页时返回空列表。</p>
@@ -136,6 +140,8 @@
     <span class="s">"""边取边数：任何时刻内存里最多只有一页照片。"""</span>
     <span class="k">return</span> Counter(p[<span class="s">"place"</span>] <span class="k">for</span> p <span class="k">in</span> iter_photos(api) <span class="k">if</span> p[<span class="s">"year"</span>] == year)</code></pre></div>
 <p>这一行需要遍历全部照片（测试 <code>test_streaming_count</code> 中仍然是 11 次请求），但任何时刻内存里只有当前这一页，以及一个计数器。照片从两百张变成两百万张，这个函数占用的内存也基本不变。读大文件时，<code>for line in file</code> 一行一行地读，是同样的道理。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：回转寿司传送带——吃一盘拿一盘，不用把厨房里所有菜一次性全端上桌。</li><li><strong>必用信号</strong>：数据量很大、分页拉取或需要边读边处理，调用方只想写 <code>for item in ...</code> 而不关心翻页和存储细节。</li><li><strong>劝退信号</strong>：数据量很小且调用方需要随机下标访问或反复遍历多次（直接返回 <code>list</code> 更省心，避免迭代器耗尽踩坑）。</li><li><strong>Python 极简替代</strong>：绝大多数时候根本不需要手写 <code>__iter__</code>/<code>__next__</code> 类，一个带 <code>yield</code> 的生成器函数就是最地道的 Python 迭代器。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>迭代器把“怎样取得下一个元素”和“拿到元素之后做什么”分开，让调用方按需取用，只为自己用到的部分付出代价。</li><li>Python 把迭代器做进了语言：<code>__iter__</code> 和 <code>__next__</code> 两个方法，<code>StopIteration</code> 表示结束。所有 <code>for</code> 循环都基于这个协议。</li><li>需要迭代器时，优先写生成器函数。分清迭代器（只能走一遍）和可迭代对象（每次给出新的迭代器）。</li><li>迭代器可以用 <code>itertools</code> 组合，也可以让程序边读边处理，不必把全部数据同时放进内存。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -149,8 +155,10 @@
 <nav class="pager"><a class="prev" href="../part-04/22-chain-of-responsibility.html"><small>上一篇</small>22 责任链 Chain of Responsibility</a><a class="next" href="../part-04/24-mediator.html"><small>下一篇</small>24 中介者 Mediator</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/23-iterator.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-相册变大了">变化：相册变大了</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#迭代器-按需给出下一个元素">迭代器：按需给出下一个元素</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-生成器-可迭代对象和-itertools">Python 角度：生成器、可迭代对象和 itertools</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-相册变大了">变化：相册变大了</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#迭代器-按需给出下一个元素">迭代器：按需给出下一个元素</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-生成器-可迭代对象和-itertools">Python 角度：生成器、可迭代对象和 itertools</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 </body>
 </html>

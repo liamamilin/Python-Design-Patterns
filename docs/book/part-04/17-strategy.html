@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 17 章 策略 Strategy · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：同一件事有好几种可以互相替换的做法时，怎样避免在多处重复同一串判断？在 Python 里，直接传一个函数是不是就够了？ 第四部分讨论对象之间怎样分配职责、怎样协作。第一个模式是策略。第 04 章用停车场收费比较过三种写法，其中“">
+<meta name="description" content="本章要回答：同一件事有好几种可以互相替换的做法时，怎样避免在多处重复同一串判断？在 Python 里，直接传一个函数是不是就够了？ 一句话直觉：把每种算法装进可插拔的“卡带”（策略对象/函数），结算页、报价页、订单页插同一张卡带，调价只需改">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 17 章　策略 Strategy</h1>
 <blockquote><p>本章要回答：同一件事有好几种可以互相替换的做法时，怎样避免在多处重复同一串判断？在 Python 里，直接传一个函数是不是就够了？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：把每种算法装进可插拔的“卡带”（策略对象/函数），结算页、报价页、订单页插同一张卡带，调价只需改一处。</p></blockquote>
+<div data-toy="ch17"></div>
 <p>第四部分讨论对象之间怎样分配职责、怎样协作。第一个模式是策略。<a href="../part-01/04-choosing-a-pattern.html">第 04 章</a>用停车场收费比较过三种写法，其中“每种规则一个类”就是策略的经典形式。那一章关心的是“怎样选择”；这一章把策略本身讲透：它真正解决的问题、策略对象应该长什么样，以及什么时候一个函数就够了。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一家网店要为订单计算运费。订单的信息是这样的：</p>
@@ -165,6 +169,8 @@ member_day_express = partial(express_fee, free_over=<span class="n">5900</span>)
 <p>所以判断很简单：</p>
 <ul><li><strong>策略只有一个操作</strong>：用函数。需要配置时用 <code>partial</code> 或闭包。登记在字典里。</li><li><strong>策略有几个必须一起变化的操作，或者有自己的配置数据</strong>：用类（<code>Protocol</code> 描述接口，<code>dataclass</code> 保存配置）。</li></ul>
 <p><a href="../part-05/28-functions-as-design-tools.html">第 28 章</a>会更全面地讨论“函数作为设计工具”，包括什么时候闭包比类更合适。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：游戏机换卡带——主机（结算页/报价页）不动，换张卡带就换一套计费规则。</li><li><strong>必用信号</strong>：同一套业务规则在多个页面/模块重复判断，或者需要在运行时按配置/活动动态切换算法。</li><li><strong>劝退信号</strong>：全项目只有一处 <code>if/elif</code> 分支，而且规则很少变化。</li><li><strong>Python 极简替代</strong>：单操作策略直接传函数 + 字典分派，带参数配置用 <code>functools.partial</code>；有多个联动方法时再用 <code>Protocol</code> + <code>dataclass</code>。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>策略把一系列可以互相替换的做法分别封装成对象，使用它们的代码只依赖共同的接口。</li><li>策略真正解决的，往往不是“<code>if</code> 太多”，而是“同一套规则在多处重复、需要在运行时替换”。</li><li>策略对象可以带配置：同一种算法、不同参数，也可以作为不同的策略。</li><li>在 Python 里，只有一个操作的策略就是一个函数，配合字典和 <code>functools.partial</code> 就够了；有多个必须一起变化的操作时，再用类把它们放在一起。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -178,8 +184,10 @@ member_day_express = partial(express_fee, free_over=<span class="n">5900</span>)
 <nav class="pager"><a class="prev" href="../part-03/16-proxy.html"><small>上一篇</small>16 代理 Proxy</a><a class="next" href="../part-04/18-observer.html"><small>下一篇</small>18 观察者 Observer</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/17-strategy.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-同一套规则出现在好几个地方">变化：同一套规则出现在好几个地方</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#策略-把可替换的做法变成对象">策略：把可替换的做法变成对象</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-函数就是一种策略">Python 角度：函数就是一种策略</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-同一套规则出现在好几个地方">变化：同一套规则出现在好几个地方</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#策略-把可替换的做法变成对象">策略：把可替换的做法变成对象</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-函数就是一种策略">Python 角度：函数就是一种策略</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 </body>
 </html>

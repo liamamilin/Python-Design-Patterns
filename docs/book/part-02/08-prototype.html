@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 08 章 原型 Prototype · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：当新对象应该“照着一个现成的对象做一份”时，复制到底复制了什么？浅拷贝和深拷贝怎样影响程序的行为？哪些东西复制时反而不该复制？ 前两章的工厂和建造者，都是“按照代码里写好的方法造一个新对象”。这一章换个角度：有时候，新对象的样子">
+<meta name="description" content="本章要回答：当新对象应该“照着一个现成的对象做一份”时，复制到底复制了什么？浅拷贝和深拷贝怎样影响程序的行为？哪些东西复制时反而不该复制？ 一句话直觉：按现有运行时对象“复印”出新对象，但由对象自己定规矩——哪些嵌套数据必须独立深拷贝，哪些">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第二部分 · 创建对象（GoF 创建型）</p>
 <h1>第 08 章　原型 Prototype</h1>
 <blockquote><p>本章要回答：当新对象应该“照着一个现成的对象做一份”时，复制到底复制了什么？浅拷贝和深拷贝怎样影响程序的行为？哪些东西复制时反而不该复制？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：按现有运行时对象“复印”出新对象，但由对象自己定规矩——哪些嵌套数据必须独立深拷贝，哪些底层资源应该继续共享。</p></blockquote>
+<div data-toy="ch08"></div>
 <p>前两章的工厂和建造者，都是“按照代码里写好的方法造一个新对象”。这一章换个角度：有时候，新对象的样子事先并不写在代码里，而是<strong>由某个已经存在的对象决定的</strong>。最自然的做法就是照着它复制一份。复制听起来很简单，但在 Python 里，一不小心就会复制出一个和原件藕断丝连的对象。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一家小健身房的教练用一个小程序给学员排训练计划。一份计划有标题，以及每个训练日要做的动作，每个动作有组数和次数：</p>
@@ -160,6 +164,8 @@
 <p>两种做法怎么选？</p>
 <ul><li>如果数据经常要被<strong>局部修改</strong>（教练每天都在调某个学员的某个动作），可变对象加 <code>clone</code> 更顺手，<code>change_sets</code> 这种写法会越来越啰嗦。</li><li>如果数据<strong>生成之后基本只读</strong>（发布出去的模板、配置、历史记录），不可变数据更安全，浅拷贝随便用，也不需要原型模式。</li></ul>
 <p>在两者之间，还有一个常见的折中：模板本身用不可变数据保存，给学员生成计划时转换成可变对象，供教练编辑。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：带“复印规则”的智能复印机：学员计划独立复印，但底层的动作视频库继续共用同一份。</li><li><strong>必用信号</strong>：模板是用户在运行时编辑出来的（没法写死在代码里），且嵌套对象存在“部分独立、部分共享”的复制规则。</li><li><strong>劝退信号</strong>：对象结构固定在代码里（直接用工厂函数新建），或数据本身可以做成不可变对象（浅拷贝天然安全）。</li><li><strong>Python 极简替代</strong>：用不可变 <code>dataclass(frozen=True)</code> + <code>tuple</code> 配合 <code>dataclasses.replace</code>，或自定义 <code>__deepcopy__</code>。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当新对象的样子由一个运行时的对象决定，而不是由代码决定时，复制这个对象是自然的做法。这就是原型模式要处理的情况。</li><li><code>copy.copy</code> 和 <code>dataclasses.replace</code> 都是浅拷贝，内部的列表、字典和对象仍与原件共享。修改副本可能悄悄改了原件。</li><li><code>copy.deepcopy</code> 复制整个对象图；用 <code>__deepcopy__</code> 可以声明某些部分应该共享而不复制。复制规则应该由类自己负责，这正是原型模式的核心。</li><li>如果共享的部分不可修改，浅拷贝就是安全的。在 Python 里，冻结的数据类和元组常常能让复制问题消失。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -173,8 +179,10 @@
 <nav class="pager"><a class="prev" href="../part-02/07-builder.html"><small>上一篇</small>07 建造者 Builder</a><a class="next" href="../part-02/09-singleton.html"><small>下一篇</small>09 单例 Singleton</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-02/08-prototype.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-模板由教练在程序里调整">变化：模板由教练在程序里调整</a></li><li><a href="#困难在哪里-浅拷贝">困难在哪里：浅拷贝</a></li><li><a href="#原型-让对象自己负责复制自己">原型：让对象自己负责复制自己</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-复制的问题-往往是-可变-的问题">Python 角度：复制的问题，往往是“可变”的问题</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-模板由教练在程序里调整">变化：模板由教练在程序里调整</a></li><li><a href="#困难在哪里-浅拷贝">困难在哪里：浅拷贝</a></li><li><a href="#原型-让对象自己负责复制自己">原型：让对象自己负责复制自己</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-复制的问题-往往是-可变-的问题">Python 角度：复制的问题，往往是“可变”的问题</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 </body>
 </html>

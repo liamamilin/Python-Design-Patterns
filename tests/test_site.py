@@ -78,7 +78,7 @@ class SiteTest(unittest.TestCase):
             self.assertEqual(counts.get("table", 0), tables, page.name)
 
     def test_internal_links_resolve(self):
-        for page in [*pages(), DOCS / "index.html"]:
+        for page in [*pages(), DOCS / "index.html", DOCS / "playground" / "index.html"]:
             for href in parse(page).hrefs:
                 parts = urlsplit(href)
                 if parts.scheme or href.startswith(("data:", "mailto:")):

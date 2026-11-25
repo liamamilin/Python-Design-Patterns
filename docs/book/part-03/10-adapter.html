@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 10 章 适配器 Adapter · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：两段已经写好、都不方便修改的代码，接口对不上时怎么办？适配器除了“改个名字”，还要承担哪些翻译工作？ 从这一章开始进入第三部分：对象怎样组合起来。第一个问题最常见：手上有两块现成的东西，各自都没毛病，就是接不上。">
+<meta name="description" content="本章要回答：两段已经写好、都不方便修改的代码，接口对不上时怎么办？适配器除了“改个名字”，还要承担哪些翻译工作？ 一句话直觉：给接口对不上的老系统和新设备中间插一个“电源转接头”，两边代码都不用大改，字段、单位、时区全在转接头里翻译。 从这">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第三部分 · 组合对象（GoF 结构型）</p>
 <h1>第 10 章　适配器 Adapter</h1>
 <blockquote><p>本章要回答：两段已经写好、都不方便修改的代码，接口对不上时怎么办？适配器除了“改个名字”，还要承担哪些翻译工作？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：给接口对不上的老系统和新设备中间插一个“电源转接头”，两边代码都不用大改，字段、单位、时区全在转接头里翻译。</p></blockquote>
+<div data-toy="ch10"></div>
 <p>从这一章开始进入第三部分：对象怎样<strong>组合</strong>起来。第一个问题最常见：手上有两块现成的东西，各自都没毛病，就是接不上。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一家公司的总部有一套考勤报表模块，已经用了好几年。工资计算、排班、月度出勤统计都在用它。它的核心是打卡记录：</p>
@@ -150,6 +154,8 @@
 <p>这就是<a href="../part-01/01-data-and-processing.html">第 01 章</a>里“数据与处理分开”的回报：核心逻辑只认数据，外部世界的各种格式在<strong>边界</strong>上一次转换完毕。转换函数也是适配器，只是它适配的是数据，不是对象。（这个简短版本对查不到的工号会直接抛出 <code>KeyError</code>，而不是像对象适配器那样给出中文提示。写在边界上的转换函数同样需要想清楚这些决定。）</p>
 <p>什么时候仍然需要一个适配器<strong>对象</strong>？</p>
 <ul><li>客户代码要的是一个<strong>对象</strong>，并且会在不同时间多次调用它，比如报表每天调用一次 <code>punches()</code>，每次都应该拿到最新数据。转换函数只能转换已经取回的数据，而适配器对象可以在每次调用时去取。</li><li>目标接口有不止一个方法，或者需要保存状态（比如记住上次取到哪个时间点，下次只取新的）。</li><li>你不能改变客户代码的调用方式，它就是要调用 <code>source.punches()</code>。</li></ul>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：出国旅行的电源转接头——墙上的插座和你的插头都改不了，中间加一层翻译即可。</li><li><strong>必用信号</strong>：要接入无法修改的第三方 SDK 或老旧系统，而且不想把 <code>isinstance</code> 判断污染进核心业务代码。</li><li><strong>劝退信号</strong>：两边代码都在你自己手里且改造成本很低——直接统一接口，别多套一层壳。</li><li><strong>Python 极简替代</strong>：只需要翻译数据或单个操作时，一个普通的转换函数（或生成器函数）就比适配器类更轻巧。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当两段都不方便修改的代码接口不一致时，适配器在中间加一层翻译，让两边都不用改。</li><li>适配器的价值主要在于把翻译决定（时区、单位、缺失的概念、对不上的数据）集中到一个地方，并让它们可以被单独测试。只改方法名的适配器很少见，也很少是难点。</li><li>在 Python 里优先使用对象适配器（持有被适配者），而不是类适配器（继承被适配者）。</li><li>如果核心逻辑只接收普通数据，适配器往往可以简化为边界上的一个转换函数。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -163,8 +169,10 @@
 <nav class="pager"><a class="prev" href="../part-02/09-singleton.html"><small>上一篇</small>09 单例 Singleton</a><a class="next" href="../part-03/11-bridge.html"><small>下一篇</small>11 桥接 Bridge</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-03/10-adapter.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#变化-分店装了另一家的考勤机">变化：分店装了另一家的考勤机</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#适配器-在两者之间加一层翻译">适配器：在两者之间加一层翻译</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-让核心只接收数据">Python 角度：让核心只接收数据</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#变化-分店装了另一家的考勤机">变化：分店装了另一家的考勤机</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#适配器-在两者之间加一层翻译">适配器：在两者之间加一层翻译</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-让核心只接收数据">Python 角度：让核心只接收数据</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 </body>
 </html>

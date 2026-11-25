@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 14 章 外观 Facade · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：一件事要用到好几个模块，每个模块都有自己的细节和陷阱时，怎样给使用者一个简单的入口？这个入口应该做多少事，又不该做哪些事？ 外观可能是最“不像模式”的模式：它说的无非是“写一个函数或类，把复杂的步骤包起来”。但它有一个容易被忽视">
+<meta name="description" content="本章要回答：一件事要用到好几个模块，每个模块都有自己的细节和陷阱时，怎样给使用者一个简单的入口？这个入口应该做多少事，又不该做哪些事？ 一句话直觉：给复杂子系统装一个“一键启动面板”，把常用 5 步编排收进一个安全入口，同时不锁死懂行的人直">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第三部分 · 组合对象（GoF 结构型）</p>
 <h1>第 14 章　外观 Facade</h1>
 <blockquote><p>本章要回答：一件事要用到好几个模块，每个模块都有自己的细节和陷阱时，怎样给使用者一个简单的入口？这个入口应该做多少事，又不该做哪些事？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：给复杂子系统装一个“一键启动面板”，把常用 5 步编排收进一个安全入口，同时不锁死懂行的人直接调底层零件。</p></blockquote>
+<div data-toy="ch14"></div>
 <p>外观可能是最“不像模式”的模式：它说的无非是“写一个函数或类，把复杂的步骤包起来”。但它有一个容易被忽视的另一半：<strong>入口要简单，但不要把背后的东西锁起来。</strong></p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个小设计工作室把所有文档放在一个共享文件夹里。老板想每天夜里自动备份一次：</p>
@@ -127,6 +131,8 @@
     <span class="s">"""给只想“备份一下”的调用方：用当前时间，其他全用默认值。"""</span>
     <span class="k">return</span> Backup(source, dest, keep).run(datetime.now())</code></pre></div>
 <p>注意，“当前时间”只在这个最外层的便捷函数里获取。<code>Backup.run</code> 本身接收 <code>now</code> 参数，这样测试可以传入固定的时间，得到确定的文件名。这是<a href="../part-01/01-data-and-processing.html">第 01 章</a>讲过的做法：把“时间”这种外部输入推到最外层。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：微波炉的“一键热饭”按钮——替你协调好火力、时间和解冻，但不禁止你手动调功率。</li><li><strong>必用信号</strong>：每次完成一个常见任务都要按固定顺序调用三四个底层模块，且稍不留神就会漏步或踩坑。</li><li><strong>劝退信号</strong>：子系统本身已经很简单，或者把外观写成了一个什么都自己干的“上帝类”，反而藏起了真正需要的底层能力。</li><li><strong>Python 极简替代</strong>：通常根本不需要写外观类，一个模块里的顶层函数（例如 <code>backup()</code>、<code>verify()</code>）就是最地道的 Python 外观。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当一件事需要协调好几个模块，每个模块都有自己的细节和陷阱，而且有多个调用方时，外观提供一个简单的入口，把细节和约定集中到一处。</li><li>外观让常见的事情变简单，但不阻止使用者直接使用子系统。它不是围墙。</li><li>外观容易膨胀。只把需要遵守同一套约定的操作放进去，其他功能做成独立的模块。</li><li>在 Python 里，模块本身就是天然的外观；标准库里也有现成的外观，比如 <code>shutil.make_archive</code>，需求简单时直接用它。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -140,8 +146,10 @@
 <nav class="pager"><a class="prev" href="../part-03/13-decorator.html"><small>上一篇</small>13 装饰器 Decorator</a><a class="next" href="../part-03/15-flyweight.html"><small>下一篇</small>15 享元 Flyweight</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-03/14-facade.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化带来的困难">变化带来的困难</a></li><li><a href="#外观-给子系统一个简单的入口">外观：给子系统一个简单的入口</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-模块就是外观">Python 角度：模块就是外观</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化带来的困难">变化带来的困难</a></li><li><a href="#外观-给子系统一个简单的入口">外观：给子系统一个简单的入口</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-模块就是外观">Python 角度：模块就是外观</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 </body>
 </html>

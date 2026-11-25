@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 16 章 代理 Proxy · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：怎样在不改变调用方式的前提下，在调用方和真实对象之间加一道关卡，用来延迟创建、检查权限或缓存结果？代理和装饰器长得那么像，区别在哪里？ 第 13 章的装饰器是“包一层、接口不变、加一项职责”。这一章的代理结构上几乎一样，但它要解">
+<meta name="description" content="本章要回答：怎样在不改变调用方式的前提下，在调用方和真实对象之间加一道关卡，用来延迟创建、检查权限或缓存结果？代理和装饰器长得那么像，区别在哪里？ 一句话直觉：在调用方和昂贵/受限的真实对象之间放一个“长得一模一样的门卫”——先查门票、按需">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第三部分 · 组合对象（GoF 结构型）</p>
 <h1>第 16 章　代理 Proxy</h1>
 <blockquote><p>本章要回答：怎样在不改变调用方式的前提下，在调用方和真实对象之间加一道关卡，用来延迟创建、检查权限或缓存结果？代理和装饰器长得那么像，区别在哪里？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：在调用方和昂贵/受限的真实对象之间放一个“长得一模一样的门卫”——先查门票、按需才去后台搬货，搬完顺手缓存。</p></blockquote>
+<div data-toy="ch16"></div>
 <p><a href="13-decorator.html">第 13 章</a>的装饰器是“包一层、接口不变、加一项职责”。这一章的代理结构上几乎一样，但它要解决的是另一类问题：不是给对象<strong>增加</strong>能力，而是<strong>控制</strong>别人怎样接触到这个对象。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个在线课程网站，每门课程分成若干课，每一课有一份讲义。讲义存成文件，真实场景里它可能是几百 MB 的视频；示例里用文本文件代替。</p>
@@ -157,6 +161,8 @@
 <p><code>proxy.content()</code> 能正常工作。但它有两个不太容易发现的坑（测试 <code>test_generic_proxy_pitfalls</code>）：</p>
 <ol><li><strong>特殊方法不经过 <code>__getattr__</code>。</strong> <code>str(x)</code>、<code>len(x)</code>、<code>x == y</code>、<code>for i in x</code> 这类操作，Python 会直接到对象的<strong>类型</strong>上去找 <code>__str__</code>、<code>__len__</code> 等方法，不会调用实例的 <code>__getattr__</code>。<code>RealLesson</code> 定义了 <code>__str__</code>，<code>str(real)</code> 是 <code>《入门》</code>；而 <code>str(proxy)</code> 得到的是 <code>AnyProxy</code> 从 <code>object</code> 继承来的默认表示，类似 <code>&lt;…AnyProxy object at 0x…&gt;</code>。不报错，只是结果悄悄地不对。</li><li><strong><code>isinstance</code> 检查失败。</strong> 代理不是 <code>RealLesson</code> 的实例。</li></ol>
 <p>所以，除非有充分的理由，<strong>优先写显式的代理类</strong>，只实现确实需要的那几个方法，就像本章的 <code>LazyLesson</code> 和 <code>PaidLesson</code>。它们的代码更多，但行为清清楚楚。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：明星经纪人——对外接口和本人一样，负责先拦住没权限的人、推迟真正出场，以及把常见回复直接缓存。</li><li><strong>必用信号</strong>：创建真实对象代价高（读大文件/连网络）或需要权限拦截，且希望调用方完全不用改调用代码。</li><li><strong>劝退信号</strong>：只是想在已有结果上叠加新功能（那是装饰器），或者对象本来就很轻、直接创建毫无压力。</li><li><strong>Python 极简替代</strong>：单个属性的延迟加载和缓存直接用 <code>@functools.cached_property</code>；需要同时管权限与生命周期时再用代理对象。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>代理和真实对象实现同一个接口，站在调用方和真实对象之间，控制访问：延迟创建（虚代理）、检查权限（保护代理）、代表远程对象（远程代理）、顺带做管理工作（智能引用）。</li><li>代理和装饰器结构相同，区别在意图：装饰器增加职责，代理控制访问。</li><li>代理会改变一些行为：延迟的开销和错误、新的异常、对象身份。这些都要在接口说明里讲清楚。保护代理不能代替数据源头的权限控制。</li><li>在 Python 里，属性级别的延迟加载可以用 <code>functools.cached_property</code>；用 <code>__getattr__</code> 写通用代理时，要注意特殊方法和 <code>isinstance</code> 都不会被转发。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -170,9 +176,11 @@
 <nav class="pager"><a class="prev" href="../part-03/15-flyweight.html"><small>上一篇</small>15 享元 Flyweight</a><a class="next" href="../part-04/17-strategy.html"><small>下一篇</small>17 策略 Strategy</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-03/16-proxy.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-课程变大-而且开始收费">变化：课程变大，而且开始收费</a></li><li><a href="#代理-替真实对象把关">代理：替真实对象把关</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-属性级别的延迟加载-以及通用代理的坑">Python 角度：属性级别的延迟加载，以及通用代理的坑</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-课程变大-而且开始收费">变化：课程变大，而且开始收费</a></li><li><a href="#代理-替真实对象把关">代理：替真实对象把关</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-属性级别的延迟加载-以及通用代理的坑">Python 角度：属性级别的延迟加载，以及通用代理的坑</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

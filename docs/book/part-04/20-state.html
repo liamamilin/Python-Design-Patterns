@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 20 章 状态 State · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：一个对象在不同状态下，对同一个操作的反应完全不同时，怎样避免每个方法里都堆满“如果现在是某某状态”的判断？状态对象和一张转换表，各适合什么情况？ 第 01 章讲过：有状态的对象，调用的结果不只取决于参数，还取决于它此刻处于什么状">
+<meta name="description" content="本章要回答：一个对象在不同状态下，对同一个操作的反应完全不同时，怎样避免每个方法里都堆满“如果现在是某某状态”的判断？状态对象和一张转换表，各适合什么情况？ 一句话直觉：把会议室的“空闲 / 待审批 / 已预订 / 使用中”各自做成独立状态">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 20 章　状态 State</h1>
 <blockquote><p>本章要回答：一个对象在不同状态下，对同一个操作的反应完全不同时，怎样避免每个方法里都堆满“如果现在是某某状态”的判断？状态对象和一张转换表，各适合什么情况？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：把会议室的“空闲 / 待审批 / 已预订 / 使用中”各自做成独立状态对象——同样点一次“签到”，由当前状态自己决定放行还是拦下。</p></blockquote>
+<div data-toy="ch20"></div>
 <p><a href="../part-01/01-data-and-processing.html">第 01 章</a>讲过：有状态的对象，调用的结果不只取决于参数，还取决于它此刻处于什么状态。状态模式处理的，就是这种依赖变得复杂之后的情况。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一家联合办公空间提供会议室预订。一个预订会经历这样的过程：</p>
@@ -157,6 +161,8 @@
 <p>所以选择的依据是：</p>
 <ul><li><strong>规则主要是“哪些转换允许”</strong>：枚举加转换表。全貌一目了然，加一个转换就是加一行。</li><li><strong>每个状态有大量不同的行为</strong>：状态对象。每个状态的行为集中在一个类里。</li></ul>
 <p>两种写法有一个共同点值得保留：<strong>没有明确允许的，就是不允许。</strong></p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：交通信号灯的每盏灯各自管自己的规矩——红灯拦车、绿灯放行，路口控制器不用满屏写 <code>if color == ...</code>。</li><li><strong>必用信号</strong>：对象的绝大多数方法都要先检查 <code>if self.state == ...</code>，且每种状态有自己专属的合法操作和流转规则。</li><li><strong>劝退信号</strong>：只有两三种状态且逻辑极简单，或者状态转换只是纯粹的枚举跳转（直接用转换表字典更一目了然）。</li><li><strong>Python 极简替代</strong>：如果每个状态只是“允许跳去哪”，用 <code>Enum</code> + <code>dict[(State, Event), State]</code> 状态转换表比写一堆状态类更清晰。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当对象在不同状态下对同一操作的反应完全不同，而且状态和操作越来越多时，状态模式把每个状态写成一个对象，只实现它允许的操作，由它决定下一个状态。</li><li>用一个默认全部拒绝的基类，可以把“忘了处理”从悄悄放行变成明确拒绝。</li><li>状态模式与策略结构相同，区别在于替换由状态自身决定，状态之间构成一张转换图。</li><li>在 Python 里，如果规则主要是允许哪些转换，用 <code>Enum</code> 加一张转换表更简单，状态机的全貌也更清楚；每个状态的行为差别很大时，再用状态对象。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -170,9 +176,11 @@
 <nav class="pager"><a class="prev" href="../part-04/19-command.html"><small>上一篇</small>19 命令 Command</a><a class="next" href="../part-04/21-template-method.html"><small>下一篇</small>21 模板方法 Template Method</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/20-state.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-状态和操作越来越多">变化：状态和操作越来越多</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#状态模式-每个状态是一个对象">状态模式：每个状态是一个对象</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-枚举加一张转换表">Python 角度：枚举加一张转换表</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-状态和操作越来越多">变化：状态和操作越来越多</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#状态模式-每个状态是一个对象">状态模式：每个状态是一个对象</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-枚举加一张转换表">Python 角度：枚举加一张转换表</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

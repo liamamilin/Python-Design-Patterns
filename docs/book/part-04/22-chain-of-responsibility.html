@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 22 章 责任链 Chain of Responsibility · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：一个请求可能由好几个处理者中的某一个来处理，而由谁处理要依次试过才知道时，怎样避免一个越写越长、顺序越来越脆弱的 if/elif？">
+<meta name="description" content="本章要回答：一个请求可能由好几个处理者中的某一个来处理，而由谁处理要依次试过才知道时，怎样避免一个越写越长、顺序越来越脆弱的 if/elif？ 一句话直觉：让一条语音指令像包裹一样走过一排安检员（儿童锁 → 音乐 → 购物 → 兜底），谁能">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第四部分 · 协调处理（GoF 行为型）</p>
 <h1>第 22 章　责任链 Chain of Responsibility</h1>
 <blockquote><p>本章要回答：一个请求可能由好几个处理者中的某一个来处理，而由谁处理要依次试过才知道时，怎样避免一个越写越长、顺序越来越脆弱的 <code>if/elif</code>？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：让一条语音指令像包裹一样走过一排安检员（儿童锁 → 音乐 → 购物 → 兜底），谁能接就当场处理或拦截，接不了就传给下一位。</p></blockquote>
+<div data-toy="ch22"></div>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一家小公司做智能音箱。用户说一句话，音箱把它转成文字，程序决定怎样回应：设闹钟、报天气、放音乐、购物……</p>
 <h2 id="不用模式的写法">不用模式的写法<a class="anchor" href="#不用模式的写法" aria-label="本节链接">#</a></h2>
@@ -153,6 +157,8 @@
 <p>列表的写法有几个好处：</p>
 <ul><li><strong>顺序一眼可见</strong>：链的全部顺序就是列表的顺序，不用沿着 <code>next</code> 一个个找。</li><li><strong>处理者不需要知道彼此</strong>：没有 <code>next</code> 字段，同一个处理者可以出现在多个列表里。</li><li><strong>没人处理的情况集中在一处</strong>：循环结束后的那一行。</li></ul>
 <p>链表的写法在一种情况下更合适：处理者需要<strong>自己决定</strong>是否以及怎样把请求传下去，比如在传给下一个之前修改请求，或者根据结果再做一些事。这时每个处理者都要能控制“下一步”，<code>next</code> 字段就有了用处。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：客服工单流转链——先过风控安检，再依次看音乐组、购物组能不能处理，最后进兜底台。</li><li><strong>必用信号</strong>：请求需要依次经过多个可动态增删、可重排顺序的拦截/处理环节，且发送方不想知道最终由谁接单。</li><li><strong>劝退信号</strong>：匹配规则是简单的“指令词 → 函数”一一对应（直接用字典映射更快更稳），或者链太长导致没人知道请求掉哪了。</li><li><strong>Python 极简替代</strong>：把处理函数放进一个普通 <code>list[Handler]</code> 顺序遍历，返回非 <code>None</code> 即停止——比手写 <code>self.next</code> 链表清爽得多。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当一个请求可能由多个处理者中的某一个处理，而要依次尝试才知道由谁处理时，责任链把处理者连成一条链，请求沿链传递，直到有人处理。</li><li>责任链没有消除顺序问题，而是把顺序集中到组装链的地方。起把关作用的处理者必须排在它要保护的处理者前面。</li><li>必须明确规定没有人处理时的行为。</li><li>在 Python 里，链常常就是一个处理函数的列表加一个循环，顺序更直观，处理者之间也不需要互相引用。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -166,9 +172,11 @@
 <nav class="pager"><a class="prev" href="../part-04/21-template-method.html"><small>上一篇</small>21 模板方法 Template Method</a><a class="next" href="../part-04/23-iterator.html"><small>下一篇</small>23 迭代器 Iterator</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-04/22-chain-of-responsibility.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-新功能绕过了儿童锁">变化：新功能绕过了儿童锁</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#责任链-一个接一个地问">责任链：一个接一个地问</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-链就是一个列表">Python 角度：链就是一个列表</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-新功能绕过了儿童锁">变化：新功能绕过了儿童锁</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#责任链-一个接一个地问">责任链：一个接一个地问</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-链就是一个列表">Python 角度：链就是一个列表</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part2.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

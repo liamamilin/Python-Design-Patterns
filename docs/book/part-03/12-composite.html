@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 12 章 组合 Composite · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：当数据是一层套一层的树，而且每一层的深度都不固定时，怎样用同一种方式处理“一个东西”和“一组东西”？ 很多数据天然是树形的：文件夹里有文件和子文件夹，公司里有部门和员工，菜单里有菜品和子菜单。处理这类数据时，最常见的麻烦是：代码">
+<meta name="description" content="本章要回答：当数据是一层套一层的树，而且每一层的深度都不固定时，怎样用同一种方式处理“一个东西”和“一组东西”？ 一句话直觉：让“单个零件”和“装满零件的盒子”实现同一个接口（比如都能 .cost()），算总价时根本不用管里面嵌套了多少层。">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第三部分 · 组合对象（GoF 结构型）</p>
 <h1>第 12 章　组合 Composite</h1>
 <blockquote><p>本章要回答：当数据是一层套一层的树，而且每一层的深度都不固定时，怎样用同一种方式处理“一个东西”和“一组东西”？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：让“单个零件”和“装满零件的盒子”实现同一个接口（比如都能 <code>.cost()</code>），算总价时根本不用管里面嵌套了多少层。</p></blockquote>
+<div data-toy="ch12"></div>
 <p>很多数据天然是树形的：文件夹里有文件和子文件夹，公司里有部门和员工，菜单里有菜品和子菜单。处理这类数据时，最常见的麻烦是：代码默认了树有几层，而现实中的树不听话。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一对年轻夫妇在装修新房，用一个小脚本记预算。一开始的结构很规整，每个房间下面列几个项目：</p>
@@ -148,6 +152,8 @@
 <p>这里的 <code>isinstance</code> 只出现在一个地方，它就是“叶子还是组合”的唯一判断，作用和组合模式中的两个类是一样的。对 <code>budget_later</code>，它算出 36500。数据来自 JSON 文件、结构简单、只需要几种统计时，这就是最省事的写法。</p>
 <p>但注意这个数字和组合版本的 36000 不同：差的 500 元，正是电器的九折。<strong>嵌套字典里没有地方表达“这一组打九折”</strong>。要表达它，就得约定一个特殊的键，比如 <code>"_折扣": 90</code>，然后每个递归函数都要记得跳过它。节点的种类越多、每种节点的行为越不同（按面积计价、打包折扣、可选项目……），用类来表达就越划算，因为每种行为可以写在自己的类里，而不是散布在每个递归函数的 <code>if</code> 分支中。</p>
 <p>一个实用的组合是：用嵌套字典或 JSON <strong>保存</strong>预算，读进来时<strong>转换</strong>成 <code>Item</code> 和 <code>Group</code> 对象，再进行计算。数据格式保持简单，行为放在类里。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：快递箱套快递箱——称重时不用拆箱判断里面是单件还是小箱，统一问一句“你多重？”即可递归汇总。</li><li><strong>必用信号</strong>：数据天然是任意深度的树（预算分组、文件夹、菜单），调用方被迫到处写 <code>isinstance(..., Group)</code> 判断。</li><li><strong>劝退信号</strong>：层级永远固定为两层（例如只有“订单→明细”），用简单列表嵌套比树形组合直观得多。</li><li><strong>Python 极简替代</strong>：用 <code>Protocol</code> 统一叶子和容器的共同方法；如果操作多且结构简单，也可以用递归函数处理 <code>dataclass</code> 树。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当数据是深度不固定的树，而调用方并不关心某个节点是单个东西还是一组东西时，组合模式让两者实现同一个接口，调用方就不必再区分。</li><li>组合节点把请求转发给子节点并汇总结果；每种节点的特殊规则（数量、折扣）只写在自己的类里。</li><li>组合模式本身不阻止环和重复归属，这些约束要自己检查。管理子节点的方法通常只放在组合节点上更安全。</li><li>在 Python 里，嵌套的字典和列表本身就是树，简单的统计用一个递归函数就够了；节点的行为开始分化时，再引入类。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -161,9 +167,11 @@
 <nav class="pager"><a class="prev" href="../part-03/11-bridge.html"><small>上一篇</small>11 桥接 Bridge</a><a class="next" href="../part-03/13-decorator.html"><small>下一篇</small>13 装饰器 Decorator</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-03/12-composite.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-结构不再规整">变化：结构不再规整</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#组合-一个和一组-用同一个接口">组合：一个和一组，用同一个接口</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-数据本来就是树">Python 角度：数据本来就是树</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-结构不再规整">变化：结构不再规整</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#组合-一个和一组-用同一个接口">组合：一个和一组，用同一个接口</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-数据本来就是树">Python 角度：数据本来就是树</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>

@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 11 章 桥接 Bridge · Python 设计模式：从问题到方案</title>
-<meta name="description" content="本章要回答：当一个东西同时沿着两个方向变化时，怎样避免为每一种组合写一个类？ 第 05 章的练习留下了一个问题：文档类型和输出格式是两个独立变化的维度，工厂方法把它们绑在同一个子类上，于是每种组合都要一个子类。当时的答案是“把格式改成参数”">
+<meta name="description" content="本章要回答：当一个东西同时沿着两个方向变化时，怎样避免为每一种组合写一个类？ 一句话直觉：把“图表类型 × 渲染画布”从乘法（M×N 个子类爆炸）拆成加法（M 个图表 + N 个画布），两边通过组合自由搭桥。 第 05 章的练习留下了一个问">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -17,7 +18,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
-  <a class="guide" href="../../index.html">导读</a>
+  <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
   </button>
@@ -36,6 +38,8 @@
 <p class="kicker">第三部分 · 组合对象（GoF 结构型）</p>
 <h1>第 11 章　桥接 Bridge</h1>
 <blockquote><p>本章要回答：当一个东西同时沿着两个方向变化时，怎样避免为每一种组合写一个类？</p></blockquote>
+<blockquote><p><strong>一句话直觉</strong>：把“图表类型 × 渲染画布”从乘法（M×N 个子类爆炸）拆成加法（M 个图表 + N 个画布），两边通过组合自由搭桥。</p></blockquote>
+<div data-toy="ch11"></div>
 <p><a href="../part-02/05-factory-method.html">第 05 章</a>的练习留下了一个问题：文档类型和输出格式是两个独立变化的维度，工厂方法把它们绑在同一个子类上，于是每种组合都要一个子类。当时的答案是“把格式改成参数”。这一章换一个例子，把这个问题和它的模式名称完整地讲清楚。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>一个气象爱好者小组每月整理本地的降雨量，想在终端里快速看一眼：</p>
@@ -172,6 +176,8 @@
 <p>回头看<a href="../part-02/05-factory-method.html">第 05 章</a>的 <code>build_document(title, items, make_renderer, keep)</code>：文档类型由调用哪个函数决定，格式由传入哪个渲染器决定。那其实就是同一种结构。所以<a href="../part-02/05-factory-method.html">第 05 章</a>练习的答案，用这一章的话来说就是：<strong>用桥接取代每种组合一个子类</strong>，而在 Python 里，它常常就是“把实现作为参数传进去”。</p>
 <p>另外，<code>Canvas</code> 用 <code>Protocol</code> 描述，具体画布不需要继承任何基类。实现者一侧本来就应该彼此独立，<code>Protocol</code> 正好表达了这一点。</p>
 <p>什么时候值得把图表写成类？当图表有自己的配置和状态时，比如标题、颜色方案、是否显示数值、图例位置等。这些设置跟着图表走，和用哪块画布无关，放在图表对象里比每次调用都传一长串参数更清楚。</p>
+<h2 id="一分钟决策卡">一分钟决策卡<a class="anchor" href="#一分钟决策卡" aria-label="本节链接">#</a></h2>
+<ul><li><strong>直觉隐喻</strong>：把 <code>3种图表 × 3种画布 = 9个类</code> 的棋盘爆炸，拆成“图表”和“画布”两条独立轨道。</li><li><strong>必用信号</strong>：代码里开始出现 <code>SvgBarChart</code>、<code>TextColumnChart</code> 这类两个维度拼在一起的命名，且修一个 bug 要同步改多处。</li><li><strong>劝退信号</strong>：实际上只有一个维度会变化（例如永远只输出文本），提前拆桥只会凭空多一层间接。</li><li><strong>Python 极简替代</strong>：用组合把“画布/渲染函数”作为参数传给图表函数，不必强求两棵对称的类继承树。</li></ul>
 <h2 id="小结">小结<a class="anchor" href="#小结" aria-label="本节链接">#</a></h2>
 <ul><li>当一个东西同时沿两个独立的方向变化，而每个方向都用继承来扩展时，类的数量会变成两个维度的乘积，而且重复的代码会在不同组合之间悄悄走样。</li><li>桥接把两个维度分成两个层次：抽象一侧（画什么）持有一个实现一侧（怎么画）的对象，两侧通过一个稳定的基本操作接口合作。类的数量变成两者之和。</li><li>桥接的难点是设计好两侧之间的接口；接口只能包含所有实现者都能做到的事。</li><li>在 Python 里，桥常常就是一个参数：把实现对象传进函数或构造函数。</li></ul>
 <h2 id="练习">练习<a class="anchor" href="#练习" aria-label="本节链接">#</a></h2>
@@ -185,9 +191,11 @@
 <nav class="pager"><a class="prev" href="../part-03/10-adapter.html"><small>上一篇</small>10 适配器 Adapter</a><a class="next" href="../part-03/12-composite.html"><small>下一篇</small>12 组合 Composite</a></nav>
     <footer class="foot">《Python 设计模式：从问题到方案》 · 代码只用 Python 标准库，可在 <a href="https://github.com/liamamilin/Python-Design-Patterns" target="_blank" rel="noopener">GitHub 仓库</a>中运行全部示例和测试 · <a href="https://github.com/liamamilin/Python-Design-Patterns/blob/main/book/part-03/11-bridge.md" target="_blank" rel="noopener">查看本页源文件</a></footer>
   </main>
-  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-两个方向同时增长">变化：两个方向同时增长</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#桥接-两个维度各自成为一个层次">桥接：两个维度各自成为一个层次</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-桥就是一个参数">Python 角度：桥就是一个参数</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
+  <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用模式的写法">不用模式的写法</a></li><li><a href="#变化-两个方向同时增长">变化：两个方向同时增长</a></li><li><a href="#困难在哪里">困难在哪里</a></li><li><a href="#桥接-两个维度各自成为一个层次">桥接：两个维度各自成为一个层次</a></li><li><a href="#代价与边界">代价与边界</a></li><li><a href="#python-角度-桥就是一个参数">Python 角度：桥就是一个参数</a></li><li><a href="#一分钟决策卡">一分钟决策卡</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-part1.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script src="../assets/diagrams.js"></script>
 </body>
