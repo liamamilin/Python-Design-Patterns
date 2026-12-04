@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>过度设计认知体检 · Python 设计模式：从问题到方案</title>
+<meta name="description" content="2 分钟极简反差幽默网页小测试：8 道真实 Python 代码变式题，测出你的“反过度设计指数”与专属架构师诊断回执单，玩完忍不住截图分享。">
+<meta name="theme-color" content="#16212e">
+<link rel="icon" href="../book/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../book/assets/book.css">
+<link rel="stylesheet" href="../book/assets/toys.css">
+<script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+  .qz-wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 72px; }
+  .qz-hero { text-align: center; padding: 12px 0 24px; }
+  .qz-eyebrow { display: inline-block; font-family: var(--font-mono); font-size: .78rem; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: var(--mark-soft); color: var(--ink); border: 1px solid var(--mark); margin-bottom: 10px; }
+  .qz-hero h1 { font-family: var(--font-display); font-size: clamp(1.65rem, 1.2rem + 2vw, 2.35rem); margin: 0 0 8px; line-height: 1.28; }
+  .qz-hero p { margin: 0 auto; max-width: 50ch; color: var(--ink-soft); font-size: .96rem; }
+
+  .qz-progress { display: flex; align-items: center; gap: 12px; margin: 16px 0 18px; font-family: var(--font-mono); font-size: .82rem; color: var(--ink-soft); }
+  .qz-progress .toy-meter { flex: 1; height: 10px; }
+
+  .qz-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 20px; box-shadow: 0 6px 24px rgba(22,33,46,.06); display: grid; gap: 14px; }
+  .qz-tag { font-family: var(--font-mono); font-size: .78rem; color: var(--accent); font-weight: 600; }
+  .qz-q { font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; line-height: 1.45; margin: 0; }
+  .qz-code { font-family: var(--font-mono); font-size: .82rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; overflow-x: auto; line-height: 1.55; margin: 0; }
+  .qz-opts { display: grid; gap: 10px; }
+  .qz-opt {
+    display: flex; align-items: flex-start; gap: 10px; text-align: left; width: 100%;
+    padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--paper); color: var(--ink); font: inherit; font-size: .94rem; line-height: 1.5; cursor: pointer;
+    transition: border-color .15s ease, transform .08s ease, background .15s ease;
+  }
+  .qz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .qz-opt:active:not(:disabled) { transform: scale(0.99); }
+  .qz-opt:disabled { cursor: default; }
+  .qz-opt .k-badge { flex: none; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; background: var(--surface); border: 1px solid var(--line); }
+  .qz-opt.is-right { border-color: #2f7d5b; background: color-mix(in srgb, #2f7d5b 14%, var(--surface)); }
+  .qz-opt.is-right .k-badge { background: #2f7d5b; color: #fff; border-color: #2f7d5b; }
+  .qz-opt.is-wrong { border-color: #c43d32; background: color-mix(in srgb, #c43d32 14%, var(--surface)); }
+  .qz-opt.is-wrong .k-badge { background: #c43d32; color: #fff; border-color: #c43d32; }
+
+  .qz-roast { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--mark-soft); font-size: .92rem; line-height: 1.65; }
+  .qz-roast.ok { border-color: #2f7d5b; background: color-mix(in srgb, #2f7d5b 12%, var(--surface)); }
+  .qz-roast.bad { border-color: #c43d32; background: color-mix(in srgb, #c43d32 11%, var(--surface)); }
+  .qz-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+
+  /* 截图友好型回执单（Receipt Card） */
+  .receipt {
+    background: var(--surface); border: 2px solid var(--ink); border-radius: 16px;
+    padding: 26px 24px; position: relative; overflow: hidden;
+    box-shadow: 0 12px 32px rgba(22,33,46,.12);
+    display: grid; gap: 16px;
+  }
+  .receipt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px dashed var(--line); padding-bottom: 14px; }
+  .receipt-stamp {
+    font-family: var(--font-mono); font-size: .78rem; font-weight: 700; padding: 4px 10px;
+    border: 2px solid #b5542f; color: #b5542f; border-radius: 6px; transform: rotate(-4deg); white-space: nowrap;
+  }
+  .receipt-title { font-family: var(--font-display); font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.05rem); font-weight: 900; margin: 4px 0 0; }
+  .receipt-sub { font-family: var(--font-mono); font-size: .8rem; color: var(--ink-soft); }
+  .receipt-quote { padding: 12px 14px; border-left: 4px solid var(--mark); background: var(--mark-soft); border-radius: 0 8px 8px 0; font-size: .96rem; font-weight: 500; }
+  .receipt-metrics { display: grid; gap: 10px; }
+  .m-row { display: grid; grid-template-columns: 122px 1fr 48px; align-items: center; gap: 10px; font-size: .86rem; }
+  .m-row strong { font-family: var(--font-mono); text-align: right; }
+  .receipt-foot { border-top: 2px dashed var(--line); padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: .78rem; color: var(--ink-soft); }
+  .weak-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .weak-chip { font-size: .84rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); text-decoration: none; color: var(--accent); }
+  .weak-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+</style>
+</head>
+<body data-root="../book/">
+<header class="bar">
+  <a class="brand" href="../index.html">Python 设计模式<span> · 认知边界体检</span></a>
+  <a class="guide" href="../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../book/index.html" style="margin-left:0">📖 阅读全书</a>
+  <a class="guide" href="../index.html" style="margin-left:0">导读</a>
+  <button class="theme" type="button" aria-label="切换深浅色">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+  </button>
+</header>
+
+<main class="qz-wrap">
+  <section class="qz-hero">
+    <span class="qz-eyebrow">2 分钟反差幽默小测试 · 8 道真实代码变式</span>
+    <h1>你的代码究竟有多“过度设计”？</h1>
+    <p>不考背诵 23 个模式名字，专挑写 Python 时最容易踩坑的真实变式。答完生成一份可直接截图发朋友圈/技术群的「代码体检回执单」。</p>
+  </section>
+
+  <div id="qz-root"></div>
+</main>
+
+<script>
+(function () {
+  document.querySelector(".theme").addEventListener("click", function () {
+    var html = document.documentElement;
+    var dark = html.dataset.theme ? html.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    html.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("dp-theme", html.dataset.theme); } catch (e) {}
+  });
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
+    });
+  }
+
+  // 每题标记两个维度：restraint（反过度设计）与 sense（变化边界嗅觉）与 py（Pythonic）
+  var QUESTIONS = [
+    {
+      tag: "Q1 · 过度设计雷达",
+      dim: "restraint",
+      ch: ["第 05 章 工厂方法", "../book/part-02/05-factory-method.html"],
+      q: "小项目只有微信和支付宝两种收款，同事提了个 PR，包含 AbstractPaymentFactoryProvider 和 6 个文件。你的 Code Review 批注是？",
+      code: "factory = PaymentFactoryProvider.get_factory('wechat')\npayer = factory.create_payment_strategy()\npayer.execute_pay(order)",
+      opts: [
+        "“架构大气！为了三年后可能接入火星币，批准合并。”",
+        "“先把这 6 个文件删了，写一个 10 行的 PAYERS = {'wechat': pay_wechat, 'alipay': pay_alipay}。”",
+        "“还差一个 SingletonFactoryManager 来管理这个 Provider。”"
+      ],
+      ans: 1,
+      roastOk: "精准拆弹！需求还没来就先收 6 个文件的阅读税，等真来第三种支付时，大概率长得跟今天猜的完全不一样。",
+      roastBad: "恭喜获得《企业级 Hello World 贡献奖》！在 Python 里只有两种固定渠道时，字典分派比 6 层继承清晰十倍。"
+    },
+    {
+      tag: "Q2 · 浅拷贝惨案",
+      dim: "sense",
+      ch: ["第 08 章 原型", "../book/part-02/08-prototype.html"],
+      q: "从新手健身模板 plan_a 用 plan_b = copy.copy(plan_a) 克隆了一份给学员小陈，小陈把自己的周一深蹲改成 100 组。第二天全健身房新手都哭了——为什么？",
+      code: "plan_b = copy.copy(plan_a)\nplan_b.days['周一'].append('深蹲 100 组')",
+      opts: [
+        "Python 的 copy 模块有 Bug，忘了复制变量名",
+        "浅拷贝只复制了最外层壳子，plan_b.days 和 plan_a.days 指着同一个字典，把原模板隔空改爆了",
+        "应该给 plan_a 加上单例模式防止被修改"
+      ],
+      ans: 1,
+      roastOk: "火眼金睛！赋值不复制，浅拷贝只复制一层。原型模式的真价值就是把“哪层深拷、哪层共享”收归 clone() 自己管。",
+      roastBad: "翻车现场！新手们明天就要做 100 组深蹲了——记住：copy.copy 只换壳，里面嵌套的可变 list/dict 还是同一份。"
+    },
+    {
+      tag: "Q3 · 单例的跨进程幻觉",
+      dim: "sense",
+      ch: ["第 09 章 单例", "../book/part-02/09-singleton.html"],
+      q: "你写了个无懈可击的线程安全单例银行取号机，本地测试丝滑无比。上线用 Gunicorn 开了 4 个 Worker 进程，结果大厅和手机同时领出了两张「A001」。锅在谁？",
+      code: "gunicorn app:server --workers 4  # 4 个独立 Python 进程",
+      opts: [
+        "锁没加够，再套两层 threading.RLock 就好了",
+        "单例只管“单个进程的内存”，4 个进程有 4 份独立内存，跨进程唯一必须靠 SQLite/Redis 等外部存储",
+        "把类改成元类 SingletonMeta 就能跨进程共享"
+      ],
+      ans: 1,
+      roastOk: "清醒！这是第三层（外部世界）的问题，内存里的单例和元类再花哨也穿不透进程边界。",
+      roastBad: "进程间内存天生隔离，给单进程锁套十层也拦不住 4 个 Worker 各自发 A001——客户已经在柜台前打起来了！"
+    },
+    {
+      tag: "Q4 · 装饰器叠层陷阱",
+      dim: "sense",
+      ch: ["第 13 章 装饰器", "../book/part-03/13-decorator.html"],
+      q: "客服聊天导出叠了两层装饰器：「截断前 20 字」和「手机号打码」。上线后发现导出文本里明文露出了 `138123`，谁的锅？",
+      code: "exporter = MaskPhone(Truncate20(RawExporter()))",
+      opts: [
+        "先截断把 11 位手机号拦腰切成了 6 位残号，后面的打码正则根本认不出来！应该先打码再截断",
+        "正则写错了，应该把所有 6 位数字全打码",
+        "装饰器模式不适合处理字符串，应该换观察者模式"
+      ],
+      ans: 0,
+      roastOk: "漂亮！装饰器虽然接口不变、可以自由嵌套，但“谁包在外面先执行”会直接改变业务语义甚至引发隐私泄露。",
+      roastBad: "法务已经在敲门了！装饰器不是加法交换律，把 Truncate20 放里面先切碎手机号，外面的 MaskPhone 直接瞎了。"
+    },
+    {
+      tag: "Q5 · 语法 ≠ 模式",
+      dim: "py",
+      ch: ["第 30 章 语法与模式", "../book/part-05/30-decorators-context-managers-generators.html"],
+      q: "面试官指着你写的 `@app.route('/ping')` 问：“你这里用了 GoF 装饰器模式对吧？” 最稳的回答是？",
+      code: "@app.route('/ping')\ndef ping():\n    return 'pong'",
+      opts: [
+        "“对！只要代码里出现 @ 符号，就是标准 GoF 装饰器模式。”",
+        "“不是。@ 是 Python 语法糖，这里只做了路由登记、没给原函数叠加行为包装，和 GoF 装饰器不是一回事。”",
+        "“这是建造者模式，因为它在建造网页。”"
+      ],
+      ans: 1,
+      roastOk: "满分反杀！很多教程把 `@` 和 GoF Decorator 混为一谈，实际上 `@app.route` 连原函数都没包一层，只是借语法顺手登记。",
+      roastBad: "面试官嘴角微微一扬——记住全书铁律：Python 语法 ≠ GoF 设计模式，`@` 经常只是登记工具。"
+    },
+    {
+      tag: "Q6 · 策略 vs 状态",
+      dim: "sense",
+      ch: ["第 20 章 状态", "../book/part-04/20-state.html"],
+      q: "会议室预订有「待审批 → 已预订 → 已签到 → 已取消」几个阶段，不同阶段允许的操作完全不同，且审批通过后会自动跳到下一阶段。更贴切的是？",
+      code: "booking.approve()  # 待审批 -> 已预订\nbooking.checkin()  # 已预订 -> 已签到（待审批时应拒绝）",
+      opts: [
+        "状态模式：对象内部随事件自动流转，并约束每个阶段允许什么操作",
+        "策略模式：让调用方每次手动传一个 ApprovedStrategy 进去",
+        "享元模式：把会议室椅子共享出来省内存"
+      ],
+      ans: 0,
+      roastOk: "边界拿捏得死死的！策略是外部挑算法，状态是内部随事件流转并守住非法操作。",
+      roastBad: "要是用策略让调用方自己传状态，用户就能在“已取消”时直接传个“已签到策略”白嫖会议室了！"
+    },
+    {
+      tag: "Q7 · 享元的成立前提",
+      dim: "restraint",
+      ch: ["第 15 章 享元", "../book/part-03/15-flyweight.html"],
+      q: "后台配置页总共只有 25 个城市选项，同事说为了极致内存优化，要给城市列表上享元池 + `__slots__` + 弱引用缓存。你觉得？",
+      code: "cities = [City(name, code) for name, code in rows]  # len == 25",
+      opts: [
+        "太棒了！省下 3 KB 内存也是架构尊严",
+        "大可不必！25 个对象连 10 KB 都不到，没有 tracemalloc 实测瓶颈就上享元池纯属徒增复杂度",
+        "应该再加个抽象工厂来创建这 25 个城市"
+      ],
+      ans: 1,
+      roastOk: "极度清醒！享元只在数万级重复对象压垮内存时才划算，25 条数据强上享元池就像买集装箱卡车去楼下买葱。",
+      roastBad: "省下了 0.003 MB 内存，换来 80 行缓存管理代码和未来的生命周期 Bug——这笔账血亏！"
+    },
+    {
+      tag: "Q8 · 规则顺序依赖陷阱",
+      dim: "py",
+      ch: ["第 31 章 简单与模式的取舍", "../book/part-05/31-simple-versus-pattern-code.html"],
+      q: "咖啡店只有 3 条积分规则，但“周三翻倍”和“首单加赠 20 分”先后顺序不同算出的积分不同。哪种写法更安全？",
+      code: "50 * 2 + 20 = 120   vs   (50 + 20) * 2 = 140",
+      opts: [
+        "拆成互不知情的独立规则插件列表，让运营在后台随便拖顺序",
+        "先写成一个 15 行直白函数，让执行顺序像读菜谱一样一眼可见，并用测试锁死",
+        "引入解释器模式让店员自己写积分脚本"
+      ],
+      ans: 1,
+      roastOk: "通透！拆成独立插件的前提是“规则彼此独立”；一旦有顺序依赖，直白函数里一眼可见的先后次序反而比隐式管线更安全。",
+      roastBad: "恭喜！因为后台不小心把“首单+20”拖到了“周三×2”前面，今天全店多送了 20% 的积分……"
+    }
+  ];
+
+  var ARCHETYPES = [
+    {
+      min: 7,
+      title: "实用主义架构老炮",
+      stamp: "反过度设计 · S级",
+      quote: "“能用字典绝不建类，该抽接口绝不手软；Code Review 时最常留的一句话是：‘先把这个 Factory 删了。’”",
+      desc: "你已经摸透了“先看变化证据，再选最小方案”的心法。既不会被 23 个模式名字唬住，也不会在真正的结构痛点前死扛 if-else。"
+    },
+    {
+      min: 5,
+      title: "清醒的 Python 重构派",
+      stamp: "边界清晰 · A级",
+      quote: "“大多数坑一眼能躲开，偶尔在跨进程单例或装饰器叠层顺序上闪一下腰。”",
+      desc: "直觉已经非常靠谱！把下方标出的薄弱章节里的 2 分钟玩具玩一遍，就能把最后几条易混边界彻底焊死。"
+    },
+    {
+      min: 3,
+      title: "模式热恋期探险家",
+      stamp: "容易手痒 · B级",
+      quote: "“昨天刚学会观察者，今天就想给 `a + b` 接上事件总线；需求还没来，UML 先画满三页。”",
+      desc: "你对设计模式充满热情，但偶尔容易把“语言语法”和“设计模式”混在一起，或者在规模还很小时就提前交了抽象税。"
+    },
+    {
+      min: 0,
+      title: "if-else 钉子户 × 抽象受害者",
+      stamp: "急需 2 分钟玩具急救",
+      quote: "“写简单功能时套了 6 层工厂，真遇上多进程撞号和浅拷贝串改时却选择再加一个 elif。”",
+      desc: "别慌！这正是《Python 设计模式：从问题到方案》写给你的原因——先去实验室玩 3 个 2 分钟玩具，马上就能逆转体感！"
+    }
+  ];
+
+  var state = { idx: 0, picked: null, answers: [] };
+  var root = document.getElementById("qz-root");
+
+  function renderQuestion() {
+    var q = QUESTIONS[state.idx];
+    var pct = Math.round(((state.idx + (state.picked !== null ? 1 : 0)) / QUESTIONS.length) * 100);
+    var answered = state.picked !== null;
+    var isRight = state.picked === q.ans;
+    root.innerHTML =
+      '<div class="qz-progress">' +
+        '<span>第 ' + (state.idx + 1) + ' / ' + QUESTIONS.length + ' 题</span>' +
+        '<div class="toy-meter"><div class="toy-meter-fill ok" style="width:' + pct + '%"></div></div>' +
+        '<span>' + pct + '%</span>' +
+      '</div>' +
+      '<div class="qz-card">' +
+        '<span class="qz-tag">' + esc(q.tag) + '</span>' +
+        '<h2 class="qz-q">' + esc(q.q) + '</h2>' +
+        '<pre class="qz-code">' + esc(q.code) + '</pre>' +
+        '<div class="qz-opts">' +
+          q.opts.map(function (o, i) {
+            var cls = "";
+            if (answered) {
+              if (i === q.ans) cls = " is-right";
+              else if (i === state.picked) cls = " is-wrong";
+            }
+            return '<button type="button" class="qz-opt' + cls + '" data-opt="' + i + '"' + (answered ? " disabled" : "") + '>' +
+              '<span class="k-badge">' + ["A", "B", "C"][i] + '</span><span>' + esc(o) + '</span>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+        (answered
+          ? '<div class="qz-roast ' + (isRight ? "ok" : "bad") + '">' +
+              '<strong>' + (isRight ? "🎯 答对了！" : "💥 踩坑啦！") + '</strong> ' +
+              esc(isRight ? q.roastOk : q.roastBad) +
+              ' <a href="' + q.ch[1] + '" style="white-space:nowrap">→ ' + esc(q.ch[0]) + '</a>' +
+            '</div>' +
+            '<div class="qz-actions">' +
+              '<span class="toy-muted">已答 ' + (state.idx + 1) + ' / ' + QUESTIONS.length + '</span>' +
+              '<button type="button" class="toy-btn primary" data-next="1">' +
+                (state.idx + 1 < QUESTIONS.length ? "下一题 →" : "🧾 生成我的体检回执单") +
+              '</button>' +
+            '</div>'
+          : '') +
+      '</div>';
+  }
+
+  function renderResult() {
+    var score = state.answers.filter(function (a, i) { return a === QUESTIONS[i].ans; }).length;
+    var arch = ARCHETYPES.filter(function (x) { return score >= x.min; })[0];
+
+    function dimScore(dim) {
+      var idxs = QUESTIONS.map(function (q, i) { return q.dim === dim ? i : -1; }).filter(function (i) { return i >= 0; });
+      var ok = idxs.filter(function (i) { return state.answers[i] === QUESTIONS[i].ans; }).length;
+      return Math.round((ok / idxs.length) * 100);
+    }
+    var mRestraint = dimScore("restraint");
+    var mSense = dimScore("sense");
+    var mPy = dimScore("py");
+
+    var missed = QUESTIONS.filter(function (q, i) { return state.answers[i] !== q.ans; });
+    try {
+      localStorage.setItem("dp-quiz-result-v1", JSON.stringify({
+        score: score, total: QUESTIONS.length, title: arch.title, stamp: arch.stamp,
+        at: new Date().toISOString().slice(0, 10)
+      }));
+    } catch (e) {}
+
+    var shareText = "我在《Python 设计模式：从问题到方案》过度设计认知体检中拿到 " + score + "/" + QUESTIONS.length +
+      " 分，诊断称号：「" + arch.title + "」（" + arch.stamp + "）\n" +
+      "反过度设计 " + mRestraint + "% · 边界嗅觉 " + mSense + "% · Pythonic " + mPy + "%\n" + arch.quote;
+
+    root.innerHTML =
+      '<div class="receipt" id="receipt-card">' +
+        '<div class="receipt-head">' +
+          '<div>' +
+            '<div class="receipt-sub">CODE DIAGNOSIS RECEIPT · 得分 ' + score + ' / ' + QUESTIONS.length + '</div>' +
+            '<h2 class="receipt-title">' + esc(arch.title) + '</h2>' +
+          '</div>' +
+          '<span class="receipt-stamp">' + esc(arch.stamp) + '</span>' +
+        '</div>' +
+        '<div class="receipt-quote">' + esc(arch.quote) + '</div>' +
+        '<p style="margin:0;color:var(--ink-soft);font-size:.94rem">' + esc(arch.desc) + '</p>' +
+        '<div class="receipt-metrics">' +
+          '<div class="m-row"><span>反过度设计指数</span><div class="toy-meter"><div class="toy-meter-fill ok" style="width:' + mRestraint + '%"></div></div><strong>' + mRestraint + '%</strong></div>' +
+          '<div class="m-row"><span>变化边界嗅觉</span><div class="toy-meter"><div class="toy-meter-fill" style="width:' + mSense + '%"></div></div><strong>' + mSense + '%</strong></div>' +
+          '<div class="m-row"><span>Pythonic 纯度</span><div class="toy-meter"><div class="toy-meter-fill warn" style="width:' + mPy + '%"></div></div><strong>' + mPy + '%</strong></div>' +
+        '</div>' +
+        (missed.length
+          ? '<div><div class="toy-muted" style="margin-bottom:6px"><strong>🎯 你的专属急救处方（刚才踩坑的章节）：</strong></div><div class="weak-list">' +
+              missed.map(function (q) { return '<a class="weak-chip" href="' + q.ch[1] + '">📖 ' + esc(q.ch[0]) + '</a>'; }).join("") +
+            '</div></div>'
+          : '<div class="toy-alert ok">🏆 全题零失误！你已经把 23 种模式和 Python 极简写法的边界拿捏透了，快截图发给还在写 AbstractFactoryProvider 的同事！</div>') +
+        '<div class="receipt-foot">' +
+          '<span>《Python 设计模式：从问题到方案》</span>' +
+          '<span>截屏即可分享 · ' + new Date().toISOString().slice(0, 10) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="toy-row" style="margin-top:16px;justify-content:center">' +
+        '<button type="button" class="toy-btn primary" id="btn-copy">📋 复制战绩文案</button>' +
+        '<button type="button" class="toy-btn" id="btn-retry">🔄 再测一次</button>' +
+        '<a class="toy-btn ok" href="../playground/index.html" style="text-decoration:none">🎮 去玩 34 章交互玩具</a>' +
+      '</div>';
+
+    document.getElementById("btn-copy").addEventListener("click", function () {
+      var btn = this;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareText).then(function () {
+          btn.textContent = "✓ 已复制战绩文案，去粘贴吧！";
+          setTimeout(function () { btn.textContent = "📋 复制战绩文案"; }, 2200);
+        });
+      }
+    });
+    document.getElementById("btn-retry").addEventListener("click", function () {
+      state = { idx: 0, picked: null, answers: [] };
+      renderQuestion();
+    });
+  }
+
+  root.addEventListener("click", function (e) {
+    var opt = e.target.closest("[data-opt]");
+    if (opt && state.picked === null) {
+      state.picked = Number(opt.dataset.opt);
+      state.answers[state.idx] = state.picked;
+      renderQuestion();
+      return;
+    }
+    var nxt = e.target.closest("[data-next]");
+    if (nxt) {
+      if (state.idx + 1 < QUESTIONS.length) {
+        state.idx += 1;
+        state.picked = null;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+  });
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>

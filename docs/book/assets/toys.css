@@ -8,9 +8,12 @@
   --t-warn-bg: color-mix(in srgb, #e8b323 16%, var(--surface));
   --t-bad: #c43d32;
   --t-bad-bg: color-mix(in srgb, #c43d32 12%, var(--surface));
+  --t-base: #3c546e;
   --t-create: #2f7d5b;
   --t-struct: #7a4fa8;
   --t-behav: #b5542f;
+  --t-py: #1d5f8a;
+  --t-case: #8a5a00;
   margin: 1.5em 0 1.8em;
   border: 1px solid var(--line);
   border-top: 4px solid var(--accent);
@@ -25,9 +28,12 @@
   --t-ok: #6cc49c;
   --t-warn: #f0c548;
   --t-bad: #f07b72;
+  --t-base: #8aa4bf;
   --t-create: #6cc49c;
   --t-struct: #b994e0;
   --t-behav: #ec8f69;
+  --t-py: #6fb3e0;
+  --t-case: #e6c07a;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
 }
 @media (prefers-color-scheme: dark) {
@@ -35,16 +41,22 @@
     --t-ok: #6cc49c;
     --t-warn: #f0c548;
     --t-bad: #f07b72;
+    --t-base: #8aa4bf;
     --t-create: #6cc49c;
     --t-struct: #b994e0;
     --t-behav: #ec8f69;
+    --t-py: #6fb3e0;
+    --t-case: #e6c07a;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
   }
 }
 
+.toy-box[data-cat="base"]   { border-top-color: var(--t-base); }
 .toy-box[data-cat="create"] { border-top-color: var(--t-create); }
 .toy-box[data-cat="struct"] { border-top-color: var(--t-struct); }
 .toy-box[data-cat="behav"]  { border-top-color: var(--t-behav); }
+.toy-box[data-cat="py"]     { border-top-color: var(--t-py); }
+.toy-box[data-cat="case"]   { border-top-color: var(--t-case); }
 
 .toy-head {
   display: flex;
@@ -69,9 +81,12 @@
   background: var(--ink);
   color: var(--paper);
 }
+.toy-box[data-cat="base"] .toy-badge   { background: var(--t-base); color: #fff; }
 .toy-box[data-cat="create"] .toy-badge { background: var(--t-create); color: #fff; }
 .toy-box[data-cat="struct"] .toy-badge { background: var(--t-struct); color: #fff; }
-.toy-box[data-cat="behav"]  .toy-badge { background: var(--t-behav); color: #fff; }
+.toy-box[data-cat="behav"] .toy-badge  { background: var(--t-behav); color: #fff; }
+.toy-box[data-cat="py"] .toy-badge     { background: var(--t-py); color: #fff; }
+.toy-box[data-cat="case"] .toy-badge   { background: var(--t-case); color: #fff; }
 .toy-title { font-weight: 700; font-size: 1rem; color: var(--ink); }
 .toy-head-right { display: flex; align-items: center; gap: 8px; }
 .toy-link {
@@ -213,7 +228,7 @@
 
 .toy-slider-row {
   display: grid;
-  grid-template-columns: 110px 1fr 70px;
+  grid-template-columns: 118px 1fr 78px;
   align-items: center;
   gap: 10px;
   font-size: 0.86rem;
@@ -310,6 +325,5 @@
 
 @media (max-width: 520px) {
   .bar .guide { font-size: 0.82rem; padding: 5px 7px; }
-  .toy-slider-row { grid-template-columns: 88px 1fr 60px; gap: 6px; }
+  .toy-slider-row { grid-template-columns: 88px 1fr 64px; gap: 6px; }
 }
-

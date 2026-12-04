@@ -19,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -135,6 +136,12 @@
 <h3 id="角色对照">角色对照<a class="anchor" href="#角色对照" aria-label="本节链接">#</a></h3>
 <div class="table"><table><thead><tr><th>GoF 角色</th><th>本例</th><th>职责</th></tr></thead><tbody><tr><td data-label="GoF 角色">原型（Prototype）</td><td data-label="本例">有 <code>clone</code> 方法的 <code>Plan</code></td><td data-label="职责">声明复制自己的接口</td></tr><tr><td data-label="GoF 角色">具体原型（ConcretePrototype）</td><td data-label="本例">教练编辑出的各个模板对象</td><td data-label="职责">实现复制，决定哪些部分独立、哪些共享</td></tr><tr><td data-label="GoF 角色">客户（Client）</td><td data-label="本例">给学员生成计划的代码</td><td data-label="职责">让原型复制自己来得到新对象</td></tr><tr><td data-label="GoF 角色">原型管理器</td><td data-label="本例"><code>TemplateShelf</code></td><td data-label="职责">按名字保存和取出原型</td></tr></tbody></table></div>
 <p>在 C++ 里，原型模式还有一层意义：代码不用写出具体类名就能创建对象。在 Python 里这一层不重要，因为类本身就能当参数传递（见<a href="05-factory-method.html">第 05 章</a>）。Python 里原型模式留下的价值，主要就是本章的这一层：<strong>新对象的内容由一个运行时的对象决定，而复制的规则由这个对象的类负责</strong>。</p>
+<p>下图对比了浅拷贝串改与原型 <code>clone()</code> 的区别：可变日程深拷贝独立，只读动作库继续共享：</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    T["模板 WorkoutPlan"] --&gt; D1["days 列表 (原件)"]
+    T --&gt; L["动作库 ExerciseLibrary (共享)"]
+    C["小陈 clone() 副本"] --&gt; D2["days 列表 (独立深拷贝)"]
+    C --&gt; L</pre></figure>
 <h2 id="代价与边界">代价与边界<a class="anchor" href="#代价与边界" aria-label="本节链接">#</a></h2>
 <ul><li><strong>深拷贝的成本和对象的大小成正比。</strong> 对象引用得越多、越深，复制要做的事就越多。本例的计划很小，无所谓；如果模板里挂着大量数据，就要掂量一下。这里不给具体数字，因为它完全取决于对象的结构，需要时请用 <code>timeit</code> 实测。</li><li><strong>深拷贝不知道哪些东西不该复制，除非你告诉它。</strong> 打开的文件、数据库连接、线程锁，深拷贝时会直接抛出 <code>TypeError</code>；本例的动作库条目则相反，能复制，却不该复制。每加一个这种字段，都要想一想它在复制时应该怎样处理。</li><li><strong>共享是一个需要写下来的决定。</strong> <code>Movement.__deepcopy__</code> 返回 <code>self</code>，意味着任何人修改动作库条目都会影响所有计划。这正是本例想要的，但对读代码的人来说并不显眼，所以要加注释、写测试。</li><li><strong>循环引用是安全的。</strong> <code>deepcopy</code> 用 <code>memo</code> 字典记住已经复制过的对象，所以对象之间互相引用也不会无限复制下去。这一点不用自己处理。</li></ul>
 <p><strong>什么时候不该用</strong>：新对象的样子可以用代码直接描述，比如本章开头的 <code>beginner_template()</code>。这时调用工厂函数比复制一个对象更直接，也没有任何“共享了不该共享的东西”的风险。只有当原件是<strong>运行时才确定的</strong>（用户编辑出来的、从文件读进来的、计算代价很高的），复制才比重新构造更合适。</p>
@@ -184,5 +191,7 @@
 <script src="../assets/book.js"></script>
 <script src="../assets/toys-core.js"></script>
 <script src="../assets/toys-part1.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../assets/diagrams.js"></script>
 </body>
 </html>

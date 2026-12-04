@@ -207,6 +207,15 @@ def search(conn: sqlite3.Connection, form: dict[str, str]) -> tuple[str, list[tu
 
 很多库的“建造者”长这样：`Query().where("district", "朝阳").order_by("rent").build()`，每个方法返回 `self`，于是可以连着写。这是一种**接口风格**（常被称为 fluent interface），可以和建造者配合使用，但它不是建造者的本质。本章的建造者方法都返回 `None`，并不影响模式成立；反过来，一个只是把构造参数拆成一串链式调用的类，如果只有一种产品，也谈不上“同一构建过程，不同表示”。
 
+下图展示了指挥者如何用同一套步骤同步驱动两种不同的表示，避免两边漏改：
+
+```mermaid
+flowchart LR
+    F["租房表单条件"] --> D["Director 指挥者<br/>按统一顺序驱动步骤"]
+    D --> B1["SqlBuilder<br/>产出参数化 SQL + params"]
+    D --> B2["DescriptionBuilder<br/>产出中文筛选说明"]
+```
+
 ## 代价与边界
 
 - **类和间接层多了。** 一个抽象建造者、两个具体建造者、一个指挥者，替代了原来的两个函数。读者要在三四个地方之间跳来跳去，才能拼出“近地铁”这个筛选项的全貌。

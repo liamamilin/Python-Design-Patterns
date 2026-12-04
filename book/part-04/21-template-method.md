@@ -154,6 +154,15 @@ Python 程序员每天都在用模板方法，只是不一定注意到：
 - `unittest.TestCase`：运行一个测试时，框架依次调用 `setUp()`、测试方法、`tearDown()`。你只需要覆盖这几个方法，调用顺序由 `TestCase` 决定。`setUp` 和 `tearDown` 就是默认什么都不做的钩子。
 - `socketserver.BaseRequestHandler`：处理一个网络请求时，依次调用 `setup()`、`handle()`、`finish()`，子类通常只覆盖 `handle()`。
 
+下图展示了模板方法如何由父类固定公共骨架（校验→扣极值→算分→处理并列排名），只把差异步骤留给子类填空：
+
+```mermaid
+flowchart LR
+    B["Contest.rank() 固定骨架<br/>1. 校验 → 2. 算单项分* → 3. 并列排名"]
+    B --> C1["DivingContest<br/>去掉最高最低分 × 难度系数"]
+    B --> C2["SingingContest<br/>评委平均分 + 观众票"]
+```
+
 ## 代价与边界
 
 - **流程被继承锁死。** 子类只能改变父类允许改变的步骤。如果某种比赛需要在“算分”和“扣分”之间加一步（比如歌手比赛要先核对评委是否回避），要么修改父类的模板方法，影响所有比赛；要么在子类里重写 `results`，模板就失去了意义。

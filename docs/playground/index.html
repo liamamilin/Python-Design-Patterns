@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2 分钟交互玩具实验室 · Python 设计模式：从问题到方案</title>
-<meta name="description" content="23 种 GoF 设计模式的可交互网页玩具与小游戏原型：每个玩 2 分钟，先亲手把无模式代码玩炸，再切到模式方案彻底悟懂。">
+<meta name="description" content="全书 34 章认知优先交互玩具 + 易混模式边界辨析台：每个玩 2 分钟，先亲手把无模式代码玩炸，再切到模式方案彻底悟懂。">
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../book/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../book/assets/book.css">
@@ -14,14 +14,17 @@
   .lab-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 64px; }
   .lab-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
   .lab-hero h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); margin: 0 0 6px; }
-  .lab-hero p { margin: 0; color: var(--ink-soft); max-width: 58ch; font-size: .96rem; }
+  .lab-hero p { margin: 0; color: var(--ink-soft); max-width: 60ch; font-size: .96rem; }
   .lab-progress { min-width: 240px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .lab-progress-top { display: flex; justify-content: space-between; font-size: .86rem; font-weight: 600; margin-bottom: 6px; }
-  .lab-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 20px; }
+  .lab-mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; }
+  .lab-tab { font: inherit; font-size: .92rem; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .lab-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .lab-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 20px; }
   .lab-search { flex: 1; min-width: 200px; font: inherit; font-size: .92rem; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
-  .lab-shell { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .lab-shell { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
   @media (max-width: 900px) { .lab-shell { grid-template-columns: 1fr; } }
-  .lab-list { display: grid; gap: 6px; max-height: calc(100vh - 210px); overflow-y: auto; padding-right: 4px; }
+  .lab-list { display: grid; gap: 6px; max-height: calc(100vh - 230px); overflow-y: auto; padding-right: 4px; }
   @media (max-width: 900px) { .lab-list { max-height: 240px; } }
   .lab-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -30,9 +33,12 @@
     background: var(--surface); color: var(--ink); cursor: pointer;
     border-left: 4px solid var(--line);
   }
+  .lab-item[data-cat="base"]   { border-left-color: #3c546e; }
   .lab-item[data-cat="create"] { border-left-color: #2f7d5b; }
   .lab-item[data-cat="struct"] { border-left-color: #7a4fa8; }
   .lab-item[data-cat="behav"]  { border-left-color: #b5542f; }
+  .lab-item[data-cat="py"]     { border-left-color: #1d5f8a; }
+  .lab-item[data-cat="case"]   { border-left-color: #8a5a00; }
   .lab-item:hover { border-color: var(--accent); background: var(--accent-soft); }
   .lab-item.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .lab-item .no { font-family: var(--font-mono); font-size: .78rem; opacity: .75; margin-right: 6px; }
@@ -41,12 +47,21 @@
   .lab-stage-wrap { position: sticky; top: calc(var(--bar) + 16px); }
   .lab-stage-wrap .toy-box { margin-top: 0; }
   .lab-nav-btns { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .arena-wrap { display: grid; gap: 16px; }
+  .arena-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 12px; }
+  .arena-card h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 0; }
+  .arena-opts { display: grid; gap: 8px; }
+  .arena-opt { text-align: left; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: .92rem; cursor: pointer; }
+  .arena-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .arena-opt.ok { border-color: #2f7d5b; background: color-mix(in srgb, #2f7d5b 14%, var(--surface)); font-weight: 600; }
+  .arena-opt.bad { border-color: #c43d32; background: color-mix(in srgb, #c43d32 14%, var(--surface)); }
 </style>
 </head>
 <body data-root="../book/">
 <header class="bar">
   <a class="brand" href="../index.html">Python 设计模式<span> · 2 分钟交互实验室</span></a>
-  <a class="guide" href="../book/index.html">📖 阅读全书</a>
+  <a class="guide" href="../quiz/index.html">🧪 过度设计诊断测验</a>
+  <a class="guide" href="../book/index.html" style="margin-left:0">📖 阅读全书</a>
   <a class="guide" href="../index.html" style="margin-left:0">导读首页</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -57,35 +72,51 @@
   <section class="lab-hero">
     <div>
       <h1>🎮 2 分钟交互玩具实验室</h1>
-      <p>覆盖全书 23 种 GoF 设计模式。与其啃干巴巴的概念，不如先亲手把“无模式代码”玩炸，再切到模式方案——每个玩具玩 2 分钟就能彻底悟懂核心直觉。</p>
+      <p>覆盖全书全部 34 章（4 基础思维 + 23 GoF 模式 + 4 Python 视角 + 3 实战重构）。先亲手把无模式代码玩炸，再切到合适方案——或者切到「易混模式边界辨析台」专攻陌生变式。</p>
     </div>
     <div class="lab-progress">
-      <div class="lab-progress-top"><span>悟懂进度</span><span id="prog-text">0 / 23</span></div>
+      <div class="lab-progress-top"><span>全书玩具悟懂进度</span><span id="prog-text">0 / 34</span></div>
       <div class="toy-meter"><div class="toy-meter-fill ok" id="prog-bar" style="width:0%"></div></div>
     </div>
   </section>
 
-  <div class="lab-controls">
-    <button type="button" class="toy-btn sm active" data-cat="all">全部 (23)</button>
-    <button type="button" class="toy-btn sm" data-cat="create">创建型 (5)</button>
-    <button type="button" class="toy-btn sm" data-cat="struct">结构型 (7)</button>
-    <button type="button" class="toy-btn sm" data-cat="behav">行为型 (11)</button>
-    <input type="search" id="lab-q" class="lab-search" placeholder="搜索模式或场景（如：浅拷贝、状态机、注入、缓存、打码）" autocomplete="off">
+  <div class="lab-mode-tabs">
+    <button type="button" class="lab-tab active" data-mode="toys">🕹️ 全书 34 章互动玩具</button>
+    <button type="button" class="lab-tab" data-mode="arena">⚔️ 易混模式边界辨析台 (6 组)</button>
+    <a class="lab-tab" href="../quiz/index.html" style="text-decoration:none">🧪 2 分钟“过度设计”体检（可截图分享）→</a>
   </div>
 
-  <div class="lab-shell">
-    <aside class="lab-list" id="lab-list" aria-label="23 个模式玩具列表"></aside>
-    <section class="lab-stage-wrap">
-      <div id="lab-stage"></div>
-      <div class="lab-nav-btns">
-        <button type="button" class="toy-btn" id="btn-prev">← 上一个玩具</button>
-        <button type="button" class="toy-btn primary" id="btn-next">下一个玩具 →</button>
-      </div>
-    </section>
+  <div id="mode-toys">
+    <div class="lab-controls">
+      <button type="button" class="toy-btn sm active" data-cat="all">全部 (34)</button>
+      <button type="button" class="toy-btn sm" data-cat="base">基础思维 (4)</button>
+      <button type="button" class="toy-btn sm" data-cat="create">创建型 (5)</button>
+      <button type="button" class="toy-btn sm" data-cat="struct">结构型 (7)</button>
+      <button type="button" class="toy-btn sm" data-cat="behav">行为型 (11)</button>
+      <button type="button" class="toy-btn sm" data-cat="py">Python 视角 (4)</button>
+      <button type="button" class="toy-btn sm" data-cat="case">实战重构 (3)</button>
+      <input type="search" id="lab-q" class="lab-search" placeholder="搜索章节、模式或痛点（如：浅拷贝、状态机、注入、顺序依赖、重构）" autocomplete="off">
+    </div>
+
+    <div class="lab-shell">
+      <aside class="lab-list" id="lab-list" aria-label="34 个章节玩具列表"></aside>
+      <section class="lab-stage-wrap">
+        <div id="lab-stage"></div>
+        <div class="lab-nav-btns">
+          <button type="button" class="toy-btn" id="btn-prev">← 上一个玩具</button>
+          <button type="button" class="toy-btn primary" id="btn-next">下一个玩具 →</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="mode-arena" hidden>
+    <div class="arena-wrap" id="arena-root"></div>
   </div>
 </main>
 
 <script src="../book/assets/toys-core.js"></script>
+<script src="../book/assets/toys-extra.js"></script>
 <script src="../book/assets/toys-part1.js"></script>
 <script src="../book/assets/toys-part2.js"></script>
 <script>
@@ -99,7 +130,8 @@
 
   var T = window.DP_TOYS;
   var all = T.list();
-  var state = { cat: "all", q: "", activeId: (location.hash || "").slice(1) || (all[0] && all[0].id) };
+  var state = { mode: "toys", cat: "all", q: "", activeId: (location.hash || "").slice(1) || (all[0] && all[0].id) };
+  if (state.activeId === "arena") { state.mode = "arena"; state.activeId = all[0] && all[0].id; }
   if (!T.get(state.activeId) && all[0]) state.activeId = all[0].id;
 
   var listEl = document.getElementById("lab-list");
@@ -107,6 +139,8 @@
   var progText = document.getElementById("prog-text");
   var progBar = document.getElementById("prog-bar");
   var qEl = document.getElementById("lab-q");
+  var toysBox = document.getElementById("mode-toys");
+  var arenaBox = document.getElementById("mode-arena");
 
   function updateProgress() {
     var n = T.doneCount();
@@ -138,10 +172,31 @@
   function select(id) {
     if (!T.get(id)) return;
     state.activeId = id;
-    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    if (state.mode === "toys") {
+      try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    }
     T.mount(stageEl, id, { inLab: true });
     renderList();
   }
+
+  function setMode(m) {
+    state.mode = m;
+    toysBox.hidden = m !== "toys";
+    arenaBox.hidden = m !== "arena";
+    Array.prototype.forEach.call(document.querySelectorAll(".lab-tab[data-mode]"), function (b) {
+      b.classList.toggle("active", b.dataset.mode === m);
+    });
+    if (m === "arena") {
+      try { history.replaceState(null, "", "#arena"); } catch (e) {}
+    } else if (state.activeId) {
+      try { history.replaceState(null, "", "#" + state.activeId); } catch (e) {}
+    }
+  }
+
+  document.querySelector(".lab-mode-tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mode]");
+    if (b) setMode(b.dataset.mode);
+  });
 
   listEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-id]");
@@ -170,13 +225,132 @@
   document.getElementById("btn-prev").addEventListener("click", function () { step(-1); });
   document.getElementById("btn-next").addEventListener("click", function () { step(1); });
   document.addEventListener("keydown", function (e) {
+    if (state.mode !== "toys") return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     if (e.key === "ArrowLeft") step(-1);
     if (e.key === "ArrowRight") step(1);
   });
 
   document.addEventListener("dp-toy-progress", renderList);
+
+  /* ---------------- 易混模式边界辨析台（陌生变式检验） ---------------- */
+  var ARENA = [
+    {
+      pair: "简单工厂 vs 工厂方法 vs 抽象工厂",
+      scenario: "一个测试框架要一键切换“本地磁盘套组（本地存储 + 本地日志）”和“内存套组（内存存储 + 内存日志）”，绝不允许混用本地存储配内存日志。",
+      opts: [
+        "简单工厂函数：根据字符串参数分别创建存储和日志",
+        "工厂方法：父类固定流程，子类决定创建某一个组件",
+        "抽象工厂：把同一家族必须配套切换的整组对象锁进同一个工厂"
+      ],
+      ans: 2,
+      why: "核心矛盾是“一组彼此配套的产品不能拆散混搭”。简单工厂只管单个创建，工厂方法把单个创建延迟到子类，只有抽象工厂保证家族一致性。",
+      links: [["第 05 章 工厂方法", "../book/part-02/05-factory-method.html"], ["第 06 章 抽象工厂", "../book/part-02/06-abstract-factory.html"]]
+    },
+    {
+      pair: "装饰器 vs 代理 vs 适配器",
+      scenario: "你要给一个已有的 PDF 导出器外面套一层：接口完全不变，但游客调用时直接拒绝，付费用户第二次调用时直接返回缓存结果而不重新生成。",
+      opts: [
+        "适配器（Adapter）：因为要改写接口",
+        "代理（Proxy）：接口不变，核心是访问控制、延迟加载或缓存中介",
+        "装饰器（Decorator）：接口不变，核心是把多种加工步骤自由叠加嵌套"
+      ],
+      ans: 1,
+      why: "三者长得都像“包一层”，但因果边界不同：适配器改接口；装饰器强调可自由叠层加工内容（且顺序敏感）；代理站在门前做权限、缓存或按需创建。",
+      links: [["第 10 章 适配器", "../book/part-03/10-adapter.html"], ["第 13 章 装饰器", "../book/part-03/13-decorator.html"], ["第 16 章 代理", "../book/part-03/16-proxy.html"]]
+    },
+    {
+      pair: "策略 vs 状态",
+      scenario: "一张工单在「待受理 → 处理中 → 待验收 → 已关闭」之间流转：不同阶段允许的操作完全不同，且完成处理后会自动切到下一阶段。",
+      opts: [
+        "策略（Strategy）：让调用方每次手动传入当前要用的算法",
+        "状态（State）：把各阶段规则拆到状态对象中，并由事件驱动内部状态转换",
+        "直接用全局字典存函数就行，两个模式没区别"
+      ],
+      ans: 1,
+      why: "类图几乎一样，但控制权完全相反：策略是外部调用方主动挑选彼此独立的算法；状态是对象内部随事件自动流转、并且约束“当前能做什么/不能做什么”。",
+      links: [["第 17 章 策略", "../book/part-04/17-strategy.html"], ["第 20 章 状态", "../book/part-04/20-state.html"]]
+    },
+    {
+      pair: "工厂方法 vs 桥接",
+      scenario: "一个通知系统有 4 种消息类型（告警/周报/账单/验证码）和 4 种发送渠道（短信/邮件/钉钉/Webhook），且以后两边都会独立增加并自由组合。",
+      opts: [
+        "工厂方法：写 AlertSms、AlertEmail、BillSms… 一共 16 个子类",
+        "桥接（Bridge）或直接组合传参：把消息类型与发送渠道拆成两个独立维度（4 + 4）",
+        "单例：把所有渠道放进一个全局对象里"
+      ],
+      ans: 1,
+      why: "一旦两个维度都会独立增长且需要自由组合，继承（工厂方法）必然触发 M×N 组合爆炸；用桥接把乘法拆成加法（M+N），在 Python 里甚至直接传渠道对象/函数即可。",
+      links: [["第 05 章 工厂方法", "../book/part-02/05-factory-method.html"], ["第 11 章 桥接", "../book/part-03/11-bridge.html"]]
+    },
+    {
+      pair: "观察者 vs 中介者",
+      scenario: "机票表单里有出发地、目的地、往返勾选、返程日期、护照号、查询按钮 6 个控件，任意一个变动都要互相启用/禁用/清空其他好几个控件。",
+      opts: [
+        "观察者：让 6 个控件互相订阅彼此，形成网状事件广播",
+        "中介者（Mediator）：把多方互相牵扯的联动规则收拢到一个协调者里",
+        "责任链：把 6 个控件串成一条单向流水线"
+      ],
+      ans: 1,
+      why: "观察者擅长一对多单向广播（如温度变了通知风扇和日志）；当多个对象彼此双向牵扯时，互相订阅会变成难以追踪的“事件意大利面”，此时中介者才把规则收归可见。",
+      links: [["第 18 章 观察者", "../book/part-04/18-observer.html"], ["第 24 章 中介者", "../book/part-04/24-mediator.html"]]
+    },
+    {
+      pair: "Python 函数/闭包 vs 经典策略类",
+      scenario: "运费计算只有 3 种纯计算公式（普通、满减、VIP），没有任何需要跨订单记住的内部状态，未来只是偶尔增减一条公式。",
+      opts: [
+        "必须建 AbstractShippingStrategy 基类和 3 个 ConcreteStrategy 子类",
+        "直接写 3 个普通函数放进字典分派（Python 视角），零类样板",
+        "用解释器模式写一套运费 DSL 语法树"
+      ],
+      ans: 1,
+      why: "在 Python 里函数是一等对象，无状态且只有一个方法的策略类往往是 Java/C++ 习惯的残留。只有当策略需要持有复杂配置/状态或多个协作方法时，类才更顺手。",
+      links: [["第 17 章 策略", "../book/part-04/17-strategy.html"], ["第 28 章 函数作为设计工具", "../book/part-05/28-functions-as-design-tools.html"]]
+    }
+  ];
+
+  var arenaPicked = {};
+  var arenaRoot = document.getElementById("arena-root");
+  function renderArena() {
+    var doneCnt = Object.keys(arenaPicked).filter(function (k) { return arenaPicked[k] === ARENA[k].ans; }).length;
+    arenaRoot.innerHTML =
+      '<div class="toy-alert ok">⚔️ <strong>陌生变式辨析（不背定义，只看因果边界）</strong>：共 6 组最常写混的模式对决，目前答对 <strong>' + doneCnt + ' / ' + ARENA.length + '</strong> 组。先判断，再看背后的分界线。</div>' +
+      ARENA.map(function (item, idx) {
+        var picked = arenaPicked[idx];
+        var answered = picked !== undefined;
+        var ok = picked === item.ans;
+        return '<div class="arena-card">' +
+          '<div class="toy-card-title"><span>对决 ' + (idx + 1) + '：' + T.esc(item.pair) + '</span>' +
+            (answered ? '<span class="toy-pill ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ 边界清晰" : "✕ 再看因果") + '</span>' : '<span class="toy-pill">待判断</span>') +
+          '</div>' +
+          '<div>' + T.esc(item.scenario) + '</div>' +
+          '<div class="arena-opts">' +
+            item.opts.map(function (o, oi) {
+              var cls = "";
+              if (answered) {
+                if (oi === item.ans) cls = " ok";
+                else if (oi === picked) cls = " bad";
+              }
+              return '<button type="button" class="arena-opt' + cls + '" data-ai="' + idx + '" data-oi="' + oi + '">' + T.esc(o) + '</button>';
+            }).join("") +
+          '</div>' +
+          (answered
+            ? '<div class="toy-alert ' + (ok ? "ok" : "warn") + '">' + (ok ? "✅ " : "💡 分界线：") + T.esc(item.why) +
+              ' <span style="margin-left:6px">' + item.links.map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join(" · ") + '</span></div>'
+            : '') +
+        '</div>';
+      }).join("");
+  }
+  arenaRoot.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ai]");
+    if (!b) return;
+    arenaPicked[Number(b.dataset.ai)] = Number(b.dataset.oi);
+    renderArena();
+  });
+
+  renderArena();
   select(state.activeId);
+  setMode(state.mode);
 })();
 </script>
 </body>

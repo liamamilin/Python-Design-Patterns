@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -18,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -37,6 +39,7 @@
 <p class="kicker">第五部分 · 回到 Python</p>
 <h1>第 30 章　Python 装饰器、上下文管理器和生成器</h1>
 <blockquote><p>本章要回答：Python 的 <code>@</code> 装饰器、<code>with</code> 语句和 <code>yield</code>，分别让哪些经典模式变了样子？怎样区分“用了某种语法”和“用了某个模式”？</p></blockquote>
+<div data-toy="ch30"></div>
 <p>前面的模式章里，这三种语言机制已经多次出现：<a href="../part-03/13-decorator.html">第 13 章</a>用 <code>@</code> 写函数装饰器，<a href="../part-04/23-iterator.html">第 23 章</a>用生成器写迭代器。这一章用一个小脚本把三者放在一起，说明它们各自承担了哪种经典模式的工作，以及在哪里不能混为一谈。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p>旅行回来，相机里的照片名字是 <code>IMG_0101.jpg</code>、<code>IMG_0102.jpg</code>……想批量改成 <code>西湖_001.jpg</code>、<code>西湖_002.jpg</code>。</p>
@@ -141,5 +144,7 @@
   <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#不用这些机制的写法">不用这些机制的写法</a></li><li><a href="#上下文管理器-成对的-准备-和-收尾">上下文管理器：成对的“准备”和“收尾”</a></li><li><a href="#生成器-按需产出的迭代器">生成器：按需产出的迭代器</a></li><li><a href="#装饰器-登记-而不是包装">装饰器：登记，而不是包装</a></li><li><a href="#语法和模式的对应">语法和模式的对应</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-extra.js"></script>
 </body>
 </html>

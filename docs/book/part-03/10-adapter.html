@@ -19,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -137,6 +138,10 @@
 <p>它也能工作，但有两个问题。第一，它的构造函数要照着 SDK 的构造函数写，SDK 升级改了构造参数，适配器也要跟着改。第二，SDK 的所有方法都一起暴露了出来：<code>fetch_events()</code> 照样可以调用（测试 <code>test_class_adapter_also_exposes_the_sdk</code>），使用者可能绕过翻译直接拿原始数据。在 Python 里，<strong>优先使用对象适配器</strong>。</p>
 <h3 id="角色对照">角色对照<a class="anchor" href="#角色对照" aria-label="本节链接">#</a></h3>
 <div class="table"><table><thead><tr><th>GoF 角色</th><th>本例</th><th>职责</th></tr></thead><tbody><tr><td data-label="GoF 角色">目标（Target）</td><td data-label="本例"><code>PunchSource</code> 协议</td><td data-label="职责">客户期望的接口</td></tr><tr><td data-label="GoF 角色">客户（Client）</td><td data-label="本例"><code>late_report</code> 及其他报表</td><td data-label="职责">只通过目标接口使用对象</td></tr><tr><td data-label="GoF 角色">被适配者（Adaptee）</td><td data-label="本例"><code>CloudAttendanceClient</code></td><td data-label="职责">已有的、接口不兼容的类</td></tr><tr><td data-label="GoF 角色">适配器（Adapter）</td><td data-label="本例"><code>CloudClockAdapter</code></td><td data-label="职责">实现目标接口，内部调用被适配者</td></tr></tbody></table></div>
+<p>下图展示了适配器如何站在新旧接口之间，把字段名、方向与毫秒时间戳翻译成报表认识的格式：</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    SDK["云考勤机 SDK&lt;br/&gt;staffCode / ts_ms / direction"] --&gt; AD["CloudAttendanceAdapter&lt;br/&gt;字段映射 + 时区转换"]
+    AD --&gt; RPT["原有考勤报表&lt;br/&gt;emp_id / local_time / kind"]</pre></figure>
 <h2 id="代价与边界">代价与边界<a class="anchor" href="#代价与边界" aria-label="本节链接">#</a></h2>
 <ul><li><strong>多了一层，也多了一个可能出错的地方。</strong> 翻译本身可能出错，比如上面的时区。所以适配器需要自己的测试，而且要测那些“翻译决定”，不只是测它能运行。</li><li><strong>翻译可能丢信息。</strong> 午休打卡被丢弃了。如果适配器丢掉的信息后来又需要了，要回头修改适配器，甚至扩展目标接口。</li><li><strong>接口差别太大时，适配器会变成一个小系统。</strong> 如果被适配的东西在概念上和目标差得很远，比如一边按“事件”推送，一边按“记录”拉取，适配器里会出现缓存、状态、重试等等。这时要想一想，是不是目标接口本身需要重新设计。</li><li><strong>适配器容易越积越多。</strong> 每接入一种来源就加一个适配器，这本身没问题；但如果几个适配器里出现了大段相同的转换代码，就该把共同的部分提取出来。</li></ul>
 <p><strong>什么时候不该用</strong>：两边代码中至少有一边是你能<strong>方便修改</strong>的。如果报表模块是你自己刚写的、没有别人依赖，直接让它支持新的数据形状，或者调整接口，通常比加一层适配器更简单。适配器适用于两边都不该动的情况。</p>
@@ -174,5 +179,7 @@
 <script src="../assets/book.js"></script>
 <script src="../assets/toys-core.js"></script>
 <script src="../assets/toys-part1.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../assets/diagrams.js"></script>
 </body>
 </html>

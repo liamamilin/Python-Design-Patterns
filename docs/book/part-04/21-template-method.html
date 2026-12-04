@@ -19,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -125,6 +126,11 @@
 <h3 id="标准库里的模板方法">标准库里的模板方法<a class="anchor" href="#标准库里的模板方法" aria-label="本节链接">#</a></h3>
 <p>Python 程序员每天都在用模板方法，只是不一定注意到：</p>
 <ul><li><code>unittest.TestCase</code>：运行一个测试时，框架依次调用 <code>setUp()</code>、测试方法、<code>tearDown()</code>。你只需要覆盖这几个方法，调用顺序由 <code>TestCase</code> 决定。<code>setUp</code> 和 <code>tearDown</code> 就是默认什么都不做的钩子。</li><li><code>socketserver.BaseRequestHandler</code>：处理一个网络请求时，依次调用 <code>setup()</code>、<code>handle()</code>、<code>finish()</code>，子类通常只覆盖 <code>handle()</code>。</li></ul>
+<p>下图展示了模板方法如何由父类固定公共骨架（校验→扣极值→算分→处理并列排名），只把差异步骤留给子类填空：</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    B["Contest.rank() 固定骨架&lt;br/&gt;1. 校验 → 2. 算单项分* → 3. 并列排名"]
+    B --&gt; C1["DivingContest&lt;br/&gt;去掉最高最低分 × 难度系数"]
+    B --&gt; C2["SingingContest&lt;br/&gt;评委平均分 + 观众票"]</pre></figure>
 <h2 id="代价与边界">代价与边界<a class="anchor" href="#代价与边界" aria-label="本节链接">#</a></h2>
 <ul><li><strong>流程被继承锁死。</strong> 子类只能改变父类允许改变的步骤。如果某种比赛需要在“算分”和“扣分”之间加一步（比如歌手比赛要先核对评委是否回避），要么修改父类的模板方法，影响所有比赛；要么在子类里重写 <code>results</code>，模板就失去了意义。</li><li><strong>读代码要在父子类之间来回跳。</strong> 想知道跳水比赛的完整计分过程，要同时读 <code>Contest.results</code> 和 <code>Diving.score</code>，还要知道哪些钩子被覆盖了、哪些用的是默认值。</li><li><strong>父类的修改影响所有子类。</strong> 把排名规则改成“同分按年龄排序”，所有比赛都会跟着变。这有时正是你想要的（并列规则统一修复），有时则是意外。</li><li><strong>“子类不应重写模板方法”只是一个约定。</strong> Python 没有 <code>final</code> 关键字来阻止重写（<code>typing.final</code> 只对类型检查器有效，运行时不会阻止）。</li></ul>
 <p><strong>什么时候不该用</strong>：只有两种情况，而且以后不会增加。把共同的部分（比如排名）提取成一个函数，两个计分函数各自调用它，往往就够了。这是比模板方法更轻的复用方式：只共享<strong>一个步骤</strong>，不共享<strong>整个流程</strong>。</p>
@@ -168,5 +174,7 @@
 <script src="../assets/book.js"></script>
 <script src="../assets/toys-core.js"></script>
 <script src="../assets/toys-part2.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../assets/diagrams.js"></script>
 </body>
 </html>

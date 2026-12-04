@@ -19,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -146,6 +147,12 @@
 <p>GoF 原书里，上下文通常是一个对象，把策略保存为字段。本例的上下文是两个函数，策略作为参数传入，这在 Python 里更常见，意思是一样的。</p>
 <h3 id="选择-去哪了">“选择”去哪了<a class="anchor" href="#选择-去哪了" aria-label="本节链接">#</a></h3>
 <p><a href="../part-01/04-choosing-a-pattern.html">第 04 章</a>强调过：用了策略，“根据情况选哪一个”的判断并没有消失，只是换了位置。本例中它变成了一次字典查找 <code>METHODS[key]</code>，发生在请求进来的地方（顾客提交的配送方式是一个字符串）。好处是这个选择<strong>只发生一次</strong>，之后的代码拿到的就是一个对象，不用再关心它是哪一种。</p>
+<p>下图展示了策略模式如何把“结算主流程”与“可替换的运费规则”解耦：</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    O["订单结算上下文"] --&gt; P["ShippingRule 接口&lt;br/&gt;fee(order) -&gt; Decimal"]
+    P -. "按需传入" .-&gt; R1["普通运费"]
+    P -. "按需传入" .-&gt; R2["满额免邮"]
+    P -. "按需传入" .-&gt; R3["会员折扣"]</pre></figure>
 <h2 id="代价与边界">代价与边界<a class="anchor" href="#代价与边界" aria-label="本节链接">#</a></h2>
 <ul><li><strong>接口要事先想好。</strong> <code>ShippingMethod</code> 有四个成员。如果将来要加“是否需要上门签收”，四个类都要跟着改（或者给一个默认实现）。接口越大，加新策略的门槛越高。</li><li><strong>策略需要的数据，要能从上下文拿到。</strong> 同城急送要距离，普通快递要重量和金额。本例把整个 <code>Order</code> 传给每个策略，各取所需，这很简单，但也意味着每个策略都依赖 <code>Order</code> 的完整结构。另一种做法是只传策略需要的数据，接口会更窄，但每加一种需要新数据的策略，就要改接口。</li><li><strong>调用方要知道有哪些策略可选。</strong> 策略模式让“怎么算”可以替换，但“有哪些可以选”这件事仍然要有人管理，本例是 <code>METHODS</code> 字典。</li><li><strong>策略之间不能互相依赖。</strong> 如果“同城急送的价格不能高于普通快递的两倍”，这条规则跨越了两个策略，放在哪一个里面都不合适，只能放到上下文或一个单独的规则里。</li></ul>
 <p><strong>什么时候不该用</strong>：只有一个地方用到这些规则，而且规则只是几个分支。开头那个 <code>checkout_fee</code> 函数，如果全网店只有结算页这一个地方算运费，就不需要任何改动。策略的价值，在于让<strong>多个地方共享同一套可替换的规则</strong>，或者让规则可以在运行时<strong>按配置替换</strong>。</p>
@@ -189,5 +196,7 @@ member_day_express = partial(express_fee, free_over=<span class="n">5900</span>)
 <script src="../assets/book.js"></script>
 <script src="../assets/toys-core.js"></script>
 <script src="../assets/toys-part2.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../assets/diagrams.js"></script>
 </body>
 </html>

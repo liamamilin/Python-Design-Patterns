@@ -1,8 +1,15 @@
 /* Python 设计模式 · 2 分钟可交互网页玩具核心框架
-   负责注册 23 个模式玩具、渲染统一外壳、记录学习进度，并在章节页与实验室自动挂载。 */
+   负责注册全书 34 章认知玩具、渲染统一外壳、记录学习进度，并在章节页与实验室自动挂载。 */
 (function () {
   var STORAGE_KEY = "dp-toys-done-v1";
-  var CAT_NAME = { create: "创建型", struct: "结构型", behav: "行为型" };
+  var CAT_NAME = {
+    base: "基础思维",
+    create: "创建型",
+    struct: "结构型",
+    behav: "行为型",
+    py: "Python 视角",
+    case: "实战重构"
+  };
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (ch) {
@@ -44,6 +51,9 @@
   function register(spec) {
     registry[spec.id] = spec;
     if (order.indexOf(spec.id) === -1) order.push(spec.id);
+    order.sort(function (a, b) {
+      return Number(registry[a].num) - Number(registry[b].num);
+    });
   }
 
   function mount(container, id, opts) {
@@ -61,7 +71,7 @@
     container.innerHTML =
       '<div class="toy-head">' +
         '<div class="toy-head-left">' +
-          '<span class="toy-badge">第 ' + spec.num + ' 章 · ' + CAT_NAME[spec.cat] + '</span>' +
+          '<span class="toy-badge">第 ' + spec.num + ' 章 · ' + (CAT_NAME[spec.cat] || spec.cat) + '</span>' +
           '<span class="toy-title">' + esc(spec.title) + '</span>' +
         '</div>' +
         '<div class="toy-head-right">' + labLink + '</div>' +
@@ -103,7 +113,8 @@
     get: function (id) { return registry[id]; },
     list: function () { return order.map(function (id) { return registry[id]; }); },
     isDone: isDone,
-    doneCount: function () { return Object.keys(loadDone()).length; }
+    doneCount: function () { return Object.keys(loadDone()).length; },
+    catName: CAT_NAME
   };
 
   if (document.readyState === "loading") {

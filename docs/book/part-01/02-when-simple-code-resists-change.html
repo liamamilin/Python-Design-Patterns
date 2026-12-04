@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -18,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -37,6 +39,7 @@
 <p class="kicker">第一部分 · 为什么需要设计</p>
 <h1>第 02 章　当简单代码开始难以改变</h1>
 <blockquote><p>本章要回答：重复的判断、共享的变化、意外的影响和复制粘贴，是怎样一步步出现的？</p></blockquote>
+<div data-toy="ch02"></div>
 <p>很少有代码是一开始就写坏的。更常见的情况是：第一版简洁清楚，之后每次需求变化，开发者都做了“在当时看来最合理”的小改动。几轮之后，代码里出现了错误，而且没有哪一步改动明显是错的。</p>
 <p>这一章跟踪一个真实感很强的小程序，看困难究竟是怎样长出来的。我们要练的是<strong>指出具体哪几行代码让修改变难</strong>，而不是笼统地说“耦合太高”“扩展性差”。</p>
 <h2 id="第一版-一份数学成绩单">第一版：一份数学成绩单<a class="anchor" href="#第一版-一份数学成绩单" aria-label="本节链接">#</a></h2>
@@ -153,5 +156,7 @@ DEFAULT_PASS_MARK = <span class="n">60</span>
   <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#第一版-一份数学成绩单">第一版：一份数学成绩单</a></li><li><a href="#四次普通的变化">四次普通的变化</a></li><li><a href="#错误一-两处结论相反">错误一：两处结论相反</a></li><li><a href="#错误二-姓名和分数对不上">错误二：姓名和分数对不上</a></li><li><a href="#回头数一数-困难具体在哪里">回头数一数：困难具体在哪里</a></li><li><a href="#修好它-只用最普通的手段">修好它：只用最普通的手段</a></li><li><a href="#什么时候这些手段不够了">什么时候这些手段不够了</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-extra.js"></script>
 </body>
 </html>

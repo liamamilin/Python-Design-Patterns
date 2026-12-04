@@ -19,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -138,6 +139,17 @@
     <span class="k">return</span> <span class="s">f"A{n:03d}"</span></code></pre></div>
 <p><code>BEGIN IMMEDIATE</code> 让这次事务一开始就拿到数据库的写锁，“加一”和“读出新值”在同一个事务里完成，别的进程只能等它提交之后再来。两个进程各取两个号，得到的是 <code>A001</code> 到 <code>A004</code>，没有重复（测试 <code>test_unique_across_processes</code>）。</p>
 <p>注意，此时“唯一”是靠<strong>数据库文件</strong>保证的，而不是靠 Python 里某个类只有一个实例。到了这一步，单例模式已经不再是答案的一部分。</p>
+<p>下图展示了“单进程单例”与“多进程部署”之间的边界：进程内内存天然隔离，跨进程唯一必须依赖外部存储：</p>
+<figure class="diagram"><pre class="mermaid">flowchart TB
+    subgraph P1["进程 1（独立内存）"]
+        S1["单例实例 A001→A002"]
+    end
+    subgraph P2["进程 2（独立内存）"]
+        S2["另一个单例实例 A001→A002（撞号!）"]
+    end
+    DB["外部共享存储（SQLite 事务计数）&lt;br/&gt;跨进程唯一：A001 → A002 → A003"]
+    P1 -. "改用外部状态" .-&gt; DB
+    P2 -. "改用外部状态" .-&gt; DB</pre></figure>
 <h2 id="代价与边界">代价与边界<a class="anchor" href="#代价与边界" aria-label="本节链接">#</a></h2>
 <p>单例解决了“两个入口共用一个计数器”，但也带来了它自己的问题：</p>
 <ul><li><strong>它是一个隐藏的全局变量。</strong> <code>Kiosk.__init__</code> 里写的是 <code>TicketMachine()</code>，看起来像是新建一个对象，实际上拿到的是全局共享的那一个。读代码的人从调用处看不出这一点。</li><li><strong>测试之间互相影响。</strong> 第一个测试取了三个号，第二个测试再取，就从 <code>A004</code> 开始了。为了让每个测试从头开始，<code>TicketMachine</code> 不得不加一个 <code>_reset_for_tests</code> 方法，这是一个专门给测试开的后门，正式代码里不应该被调用，却必须存在。</li><li><strong>“只能有一个”很快就会变成“需要两个”。</strong> 网点开了对公业务窗口，要发 <code>B</code> 字头的号码。可 <code>TicketMachine</code> 的设计就是“全世界只有一个”，想要第二个序列，只能改类的设计，或者再复制出一个 <code>BusinessTicketMachine</code> 类。“唯一”被写死在了类本身上。</li><li><strong>唯一的范围比名字暗示的小。</strong> 如上一节所示，单例只在一个进程内有效。如果真正的需求是“全系统唯一”，单例给人的安全感是虚假的。</li></ul>
@@ -186,5 +198,7 @@ default_machine = TicketMachine()</code></pre></div>
 <script src="../assets/book.js"></script>
 <script src="../assets/toys-core.js"></script>
 <script src="../assets/toys-part1.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../assets/diagrams.js"></script>
 </body>
 </html>

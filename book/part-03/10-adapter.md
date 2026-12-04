@@ -175,6 +175,14 @@ class CloudClockClassAdapter(CloudAttendanceClient):
 | 被适配者（Adaptee） | `CloudAttendanceClient` | 已有的、接口不兼容的类 |
 | 适配器（Adapter） | `CloudClockAdapter` | 实现目标接口，内部调用被适配者 |
 
+下图展示了适配器如何站在新旧接口之间，把字段名、方向与毫秒时间戳翻译成报表认识的格式：
+
+```mermaid
+flowchart LR
+    SDK["云考勤机 SDK<br/>staffCode / ts_ms / direction"] --> AD["CloudAttendanceAdapter<br/>字段映射 + 时区转换"]
+    AD --> RPT["原有考勤报表<br/>emp_id / local_time / kind"]
+```
+
 ## 代价与边界
 
 - **多了一层，也多了一个可能出错的地方。** 翻译本身可能出错，比如上面的时区。所以适配器需要自己的测试，而且要测那些“翻译决定”，不只是测它能运行。

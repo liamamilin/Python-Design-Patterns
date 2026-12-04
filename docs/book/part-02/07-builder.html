@@ -19,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -168,6 +169,11 @@
 <p>注意 <code>result()</code> 没有放在 <code>SearchBuilder</code> 接口上。这不是遗漏：两个建造者的产品类型完全不同，一个是元组，一个是字符串，没有共同的接口可言。GoF 原书的结构图也是这样画的：取结果的方法只出现在具体建造者上，因为调用方本来就知道自己用的是哪一个建造者。</p>
 <h3 id="链式调用是什么">链式调用是什么<a class="anchor" href="#链式调用是什么" aria-label="本节链接">#</a></h3>
 <p>很多库的“建造者”长这样：<code>Query().where("district", "朝阳").order_by("rent").build()</code>，每个方法返回 <code>self</code>，于是可以连着写。这是一种<strong>接口风格</strong>（常被称为 fluent interface），可以和建造者配合使用，但它不是建造者的本质。本章的建造者方法都返回 <code>None</code>，并不影响模式成立；反过来，一个只是把构造参数拆成一串链式调用的类，如果只有一种产品，也谈不上“同一构建过程，不同表示”。</p>
+<p>下图展示了指挥者如何用同一套步骤同步驱动两种不同的表示，避免两边漏改：</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+    F["租房表单条件"] --&gt; D["Director 指挥者&lt;br/&gt;按统一顺序驱动步骤"]
+    D --&gt; B1["SqlBuilder&lt;br/&gt;产出参数化 SQL + params"]
+    D --&gt; B2["DescriptionBuilder&lt;br/&gt;产出中文筛选说明"]</pre></figure>
 <h2 id="代价与边界">代价与边界<a class="anchor" href="#代价与边界" aria-label="本节链接">#</a></h2>
 <ul><li><strong>类和间接层多了。</strong> 一个抽象建造者、两个具体建造者、一个指挥者，替代了原来的两个函数。读者要在三四个地方之间跳来跳去，才能拼出“近地铁”这个筛选项的全貌。</li><li><strong>建造者是有状态的，用完不能接着用。</strong> <code>SqlBuilder</code> 把条件累积在列表里。如果同一个对象被 <code>apply_form</code> 调用两次，就会得到 <code>district = ? AND district = ?</code> 这样重复的条件（测试 <code>test_builder_is_single_use</code>）。每次构建应该创建新的建造者。</li><li><strong>步骤之间的顺序约束是隐含的。</strong> 本例的步骤顺序不影响结果，但在别的场景中，比如“先设页眉再加正文”，顺序很重要，而 <code>SearchBuilder</code> 接口本身表达不了这种约束，只能靠指挥者遵守。</li><li><strong>加一个步骤，要改所有建造者。</strong> 这正是它能防止遗漏的原因，也是它的成本。</li></ul>
 <p><strong>什么时候不该用</strong>：只有一种表示（只要 SQL，不要说明），或者所有参数在一次调用时就全部已知。这时一个带命名参数的函数最清楚。不要为了写出链式调用而引入建造者。</p>
@@ -214,5 +220,7 @@
 <script src="../assets/book.js"></script>
 <script src="../assets/toys-core.js"></script>
 <script src="../assets/toys-part1.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../assets/diagrams.js"></script>
 </body>
 </html>

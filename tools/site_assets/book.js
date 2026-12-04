@@ -1,4 +1,4 @@
-/* 在线阅读页的交互：目录抽屉、深浅色、复制代码、本页目录高亮、全书搜索。 */
+/* 在线阅读页的交互：目录抽屉、深浅色、复制代码、本页目录高亮、全书搜索、统一学习进度。 */
 (function () {
   var root = document.body.dataset.root || "";
   var body = document.body;
@@ -28,6 +28,59 @@
     try { localStorage.setItem("dp-theme", html.dataset.theme); } catch (e) {}
     document.dispatchEvent(new Event("themechange"));
   });
+
+  // 侧栏统一学习进度（同步 34 章玩具打卡 + 认知体检结果）
+  function renderProgress() {
+    if (!side) return;
+    var doneMap = {};
+    var quiz = null;
+    try {
+      var raw = localStorage.getItem("dp-toys-done-v1");
+      if (raw) doneMap = JSON.parse(raw);
+      var qRaw = localStorage.getItem("dp-quiz-result-v1");
+      if (qRaw) quiz = JSON.parse(qRaw);
+    } catch (e) {}
+
+    var count = Object.keys(doneMap).length;
+    var total = 34;
+    var pct = Math.min(100, Math.round((count / total) * 100));
+    var box = side.querySelector(".side-progress");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "side-progress";
+      var searchBox = side.querySelector(".search");
+      if (searchBox && searchBox.nextSibling) side.insertBefore(box, searchBox.nextSibling);
+      else side.insertBefore(box, side.firstChild);
+    }
+    var quizLine = quiz
+      ? '<div class="sp-quiz">🧪 体检：<strong>' + quiz.title + '</strong> (' + quiz.score + '/' + quiz.total + ')</div>'
+      : '<a class="sp-quiz-link" href="' + root + '../quiz/index.html">🧪 2 分钟“过度设计”认知体检 →</a>';
+    box.innerHTML =
+      '<div class="sp-top"><span>悟懂进度</span><strong>' + count + ' / ' + total + ' 章</strong></div>' +
+      '<div class="sp-bar"><div class="sp-fill" style="width:' + pct + '%"></div></div>' +
+      quizLine;
+
+    // 给侧栏已完成章节加上 ✓ 标记
+    Array.prototype.forEach.call(side.querySelectorAll("nav a .no"), function (noEl) {
+      var num = noEl.textContent.trim();
+      var a = noEl.parentElement;
+      if (!a) return;
+      var chk = a.querySelector(".toc-done");
+      if (doneMap["ch" + num]) {
+        if (!chk) {
+          chk = document.createElement("span");
+          chk.className = "toc-done";
+          chk.textContent = "✓";
+          chk.title = "已玩懂本章交互玩具";
+          a.appendChild(chk);
+        }
+      } else if (chk) {
+        chk.remove();
+      }
+    });
+  }
+  renderProgress();
+  document.addEventListener("dp-toy-progress", renderProgress);
 
   // 复制代码
   Array.prototype.forEach.call(document.querySelectorAll(".code"), function (box) {

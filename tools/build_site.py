@@ -430,6 +430,7 @@ TEMPLATE = """<!DOCTYPE html>
   </button>
   <a class="brand" href="{up}index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="{up}../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="{up}../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="{up}../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -479,10 +480,15 @@ def build(out: Path) -> list[Path]:
         toy_css = ""
         toy_js = ""
         ch_match = re.match(r"^(\d\d)-", page.src.name)
-        if ch_match and 5 <= int(ch_match.group(1)) <= 27:
+        if ch_match and 1 <= int(ch_match.group(1)) <= 34:
             ch_num = int(ch_match.group(1))
             toy_id = f"ch{ch_num:02d}"
-            toy_part = "toys-part1.js" if ch_num <= 16 else "toys-part2.js"
+            if 5 <= ch_num <= 16:
+                toy_part = "toys-part1.js"
+            elif 17 <= ch_num <= 27:
+                toy_part = "toys-part2.js"
+            else:
+                toy_part = "toys-extra.js"
             mount_html = f'<div data-toy="{toy_id}"></div>'
             if "</blockquote>" in body:
                 idx_bq = body.rfind("</blockquote>", 0, body.find("<h2") if "<h2" in body else len(body))

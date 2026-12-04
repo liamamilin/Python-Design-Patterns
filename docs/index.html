@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 /* Layout idea: a field manual. Left margin carries chapter numbers like a printed book's running index;
    content reads as a single 68ch column, the roadmap and lookup widen to a grid. */
@@ -257,6 +258,15 @@ tr.hl td { background: var(--mark-soft); }
 }
 .sub-h { margin-top: 48px; }
 
+.theme-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; flex: none; }
+.theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.map-tab { font: inherit; font-size: .88rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.map-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.map-panel { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface); display: grid; gap: 8px; font-size: .93rem; }
+.map-panel .mp-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.map-panel .mp-links a { font-size: .84rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); text-decoration: none; }
+.map-panel .mp-links a:hover { border-color: var(--accent); background: var(--accent-soft); }
 footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .88rem; }
 </style>
 </head>
@@ -267,6 +277,7 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--i
     <a class="brand" href="#top">设计模式<span>·</span>指南</a>
     <div class="navlinks">
       <a href="playground/index.html">🎮 交互实验室</a>
+      <a href="quiz/index.html">🧪 过度设计体检</a>
       <a href="book/index.html">阅读全书</a>
       <a href="#method">方法</a>
       <a href="#roadmap">路线图</a>
@@ -276,22 +287,26 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--i
       <a href="#accuracy">易混点</a>
       <a href="#case">贯穿案例</a>
     </div>
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="切换深浅色">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
   </div>
 </nav>
 
 <header class="hero wrap" id="top">
-  <span class="eyebrow">在线阅读指南 + 23 个交互玩具 · Python 3.11+</span>
+  <span class="eyebrow">认知优先互动书 · 全书 34 章均配 2 分钟交互玩具 · Python 3.11+</span>
   <h1>Python 设计模式：<br>从问题到方案</h1>
-  <p class="sub">先玩 2 分钟交互原型建立直觉，再读代码理解模式为什么存在、何时使用，以及 Python 还能怎样做。</p>
+  <p class="sub">先玩 2 分钟交互原型亲手触发问题边界，再读代码理解模式为什么存在、何时该用、何时删掉更清爽。</p>
   <blockquote>这不是一本让人背诵 23 个设计模式的书，而是一本让读者学会判断：面对具体的程序问题，是否需要一个模式，以及为什么。</blockquote>
-  <div class="status-row" aria-label="写作进度">
-    <span class="pill"><span class="dot todo"></span>34 章全文在线阅读 · 全 23 种 GoF 模式均配 2 分钟交互玩具与一分钟决策卡</span>
+  <div class="status-row" aria-label="写作与学习进度">
+    <span class="pill"><span class="dot todo"></span>34 章全文 + 34 个 2 分钟交互玩具 + 6 组易混模式辨析台</span>
+    <span class="pill" id="live-progress" hidden></span>
   </div>
   <div class="cta">
-    <a class="btn" href="playground/index.html">🎮 进入 2 分钟交互实验室</a>
-    <a class="btn ghost" href="book/preface.html">开始阅读全书</a>
+    <a class="btn" href="playground/index.html">🎮 进入 34 章交互实验室</a>
+    <a class="btn ghost" href="quiz/index.html">🧪 2 分钟“过度设计”体检</a>
+    <a class="btn ghost" href="book/preface.html">📖 开始阅读全书</a>
     <a class="btn ghost" href="#lookup">从你的问题开始</a>
-    <a class="btn ghost" href="#roadmap">浏览 34 章路线图</a>
   </div>
   <div class="stats" id="stats" aria-label="全书规模">
     <div class="stat"><b id="st-parts">6</b><span>部分</span></div>
@@ -328,18 +343,14 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--i
     </ol>
     <p class="arrow-note prose">「数据与处理」是思考的起点，不是说所有程序问题都能还原成两个标签。阅读时还要留意时间、状态、副作用、外部系统、错误处理、性能、并发，以及团队之间的协作。</p>
 
-    <h3 class="sub-h">一张全书地图</h3>
-    <p class="lead prose">按问题发生的尺度，写程序时遇到的困难大致落在三层。本书立足第二层。</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>层</th><th>关心的问题</th><th>在本书中</th></tr></thead>
-        <tbody>
-          <tr><td>第一层：代码怎样运行</td><td>有几个对象？哪些名字指着它？谁在修改它？</td><td>地基，见第 03 章</td></tr>
-          <tr class="hl"><td><strong>第二层：程序内部怎样组织</strong></td><td>数据表示与处理、创建、组合、协作；变化落在哪里？</td><td>本书的主体</td></tr>
-          <tr><td>第三层：程序与外部世界</td><td>进程、存储、网络、并发、架构</td><td>只在边界处提到</td></tr>
-        </tbody>
-      </table>
+    <h3 class="sub-h">一张交互式全书地图</h3>
+    <p class="lead prose">按问题发生的尺度，写程序时遇到的困难大致落在三层。点选下面三层，立刻看清哪些难题归设计模式管、哪些根本不归它管。</p>
+    <div class="map-tabs" id="map-tabs" role="tablist">
+      <button type="button" class="map-tab" data-layer="1">第一层：代码怎样运行（地基）</button>
+      <button type="button" class="map-tab active" data-layer="2">第二层：程序内部怎样组织（本书主体）</button>
+      <button type="button" class="map-tab" data-layer="3">第三层：程序与外部世界（边界）</button>
     </div>
+    <div class="map-panel" id="map-panel"></div>
 
     <div class="two" style="margin-top:48px">
       <div>
@@ -510,7 +521,7 @@ UrgentJob().run("系统告警")  →  SMS: 系统告警</div></div>
       <div><span class="i">7</span><b>Python 还能怎么写 + 一分钟决策卡</b><p>函数、数据类、内置协议能否更简洁，并用四维速查卡总结直觉隐喻、必用/劝退信号与极简替代。</p></div>
       <div><span class="i">8</span><b>练习与小结</b><p>换一个新情境，由你判断用还是不用；给出思路，不给唯一答案。</p></div>
     </div>
-    <p class="arrow-note prose">所有 23 个交互玩具既内嵌在对应章节开头，也可以在 <a href="playground/index.html">交互实验室</a> 里集中闯关。</p>
+    <p class="arrow-note prose">全书全部 34 章均已内嵌 2 分钟交互玩具，也可以在 <a href="playground/index.html">交互实验室</a> 里集中闯关，或先做一次 <a href="quiz/index.html">过度设计认知体检</a>。</p>
   </div>
 </section>
 
@@ -625,6 +636,51 @@ UrgentJob().run("系统告警")  →  SMS: 系统告警</div></div>
 
   function esc(s) { return s.replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
 
+  // Theme toggle + live local progress
+  var tBtn = document.getElementById("theme-btn");
+  if (tBtn) {
+    tBtn.addEventListener("click", function () {
+      var html = document.documentElement;
+      var dark = html.dataset.theme ? html.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      html.dataset.theme = dark ? "light" : "dark";
+      try { localStorage.setItem("dp-theme", html.dataset.theme); } catch (e) {}
+    });
+  }
+  var doneToys = {}, quizRes = null;
+  try {
+    var rawT = localStorage.getItem("dp-toys-done-v1"); if (rawT) doneToys = JSON.parse(rawT);
+    var rawQ = localStorage.getItem("dp-quiz-result-v1"); if (rawQ) quizRes = JSON.parse(rawQ);
+  } catch (e) {}
+  var liveEl = document.getElementById("live-progress");
+  var doneCnt = Object.keys(doneToys).length;
+  if (liveEl && (doneCnt > 0 || quizRes)) {
+    var partsTxt = [];
+    if (doneCnt > 0) partsTxt.push("已悟懂 " + doneCnt + " / 34 章玩具");
+    if (quizRes) partsTxt.push("体检称号：「" + quizRes.title + "」" + quizRes.score + "/" + quizRes.total);
+    liveEl.textContent = "✨ " + partsTxt.join(" · ");
+    liveEl.hidden = false;
+  }
+
+  // Interactive Three-Layer Map
+  var LAYERS = {
+    1: { title: "第一层：代码怎样运行（名字、对象、引用、可变性与语法）", body: "赋值从不复制对象；浅拷贝只换壳；Python 的 @、with、yield 是语言机制而不是 GoF 模式本身。弄清这一层，才不会把别名串改和语法糖误当成架构问题。", links: [["第 03 章 基本工具与对象模型", "book/part-01/03-python-building-blocks.html"], ["第 08 章 原型与浅深拷贝", "book/part-02/08-prototype.html"], ["第 30 章 语法与模式边界", "book/part-05/30-decorators-context-managers-generators.html"]] },
+    2: { title: "第二层：程序内部怎样组织（本书主体 · 四个区域）", body: "数据与处理、创建（5种）、组合（7种）、协作（11种）。当需求变化导致重复修改、多处分支或接口错位时，先找变化证据，再在直接写法、GoF 模式与 Python 简化写法之间取舍。", links: [["第 04 章 从问题选择模式", "book/part-01/04-choosing-a-pattern.html"], ["🎮 34 章交互实验室", "playground/index.html"], ["⚔️ 易混模式边界辨析台", "playground/index.html#arena"]] },
+    3: { title: "第三层：程序与外部世界（多进程、持久化、网络与并发）", body: "内存里的单例穿不透 Gunicorn 多进程；几十行的观察者不是可靠消息队列；不可逆的外部扣款不能靠命令模式简单 undo。遇到这一层问题，不要硬套内存内模式。", links: [["第 01 章 状态与副作用边界", "book/part-01/01-data-and-processing.html"], ["第 09 章 单例与多进程撞号", "book/part-02/09-singleton.html"], ["第 33 章 真实导入重构", "book/part-06/33-selective-refactoring.html"]] }
+  };
+  var mapTabs = document.getElementById("map-tabs"), mapPanel = document.getElementById("map-panel");
+  function showLayer(k) {
+    var d = LAYERS[k]; if (!d || !mapPanel) return;
+    mapPanel.innerHTML = '<strong>' + esc(d.title) + '</strong><p style="color:var(--ink-soft)">' + esc(d.body) + '</p><div class="mp-links">' +
+      d.links.map(function (l) { return '<a href="' + l[1] + '">' + esc(l[0]) + ' →</a>'; }).join("") + '</div>';
+    Array.prototype.forEach.call(mapTabs.querySelectorAll("[data-layer]"), function (b) {
+      b.classList.toggle("active", b.dataset.layer === String(k));
+    });
+  }
+  if (mapTabs) {
+    mapTabs.addEventListener("click", function (e) { var b = e.target.closest("[data-layer]"); if (b) showLayer(b.dataset.layer); });
+    showLayer(2);
+  }
+
   // Roadmap
   var partsEl = document.getElementById("parts");
   var html = "";
@@ -638,7 +694,7 @@ UrgentJob().run("系统告警")  →  SMS: 系统告警</div></div>
       html += '<li class="ch' + (isGof ? ' k-' + p.kind + ' gof' : '') + '" id="ch-' + c[0] + '">' +
         '<span class="num"><a href="#ch-' + c[0] + '" aria-label="第 ' + c[0] + ' 章链接">' + c[0] + '</a></span>' +
         '<span class="t"><a class="read" href="' + FILES[c[0]] + '">' + esc(c[1]) + '</a>' + (c[2] ? '<span class="en">' + esc(c[2]) + '</span>' : '') +
-        (isGof ? '<span class="tag cat-' + p.kind + '">' + KIND_LABEL[p.kind] + '</span><a class="tag" style="text-decoration:none;color:var(--accent)" href="playground/index.html#ch' + c[0] + '">🎮 玩 2 分钟</a>' : '') + '</span>' +
+        '<span class="tag cat-' + p.kind + '">' + KIND_LABEL[p.kind] + '</span><a class="tag" style="text-decoration:none;color:var(--accent)" href="playground/index.html#ch' + c[0] + '">🎮 玩 2 分钟</a>' + (doneToys['ch' + c[0]] ? '<span class="tag cat-create">✓ 已悟懂</span>' : '') + '</span>' +
         '<span class="d">' + esc(c[3]) + '</span></li>';
     });
     html += '</ol></div>';

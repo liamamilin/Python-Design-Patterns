@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -18,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -37,6 +39,7 @@
 <p class="kicker">第五部分 · 回到 Python</p>
 <h1>第 29 章　类型与接口的轻量表达</h1>
 <blockquote><p>本章要回答：类型标注、<code>Protocol</code>、<code>ABC</code>、<code>dataclass</code>、<code>NewType</code>、<code>TypedDict</code> 各自能保证什么，不能保证什么？怎样用它们表达设计，而不是为了类型而写类型？</p></blockquote>
+<div data-toy="ch29"></div>
 <p>前面几乎每一章都用到了 <code>Protocol</code> 描述接口、用 <code>dataclass</code> 表示数据、用 <code>ABC</code> 强制子类实现方法。<a href="../part-01/03-python-building-blocks.html">第 03 章</a>初步比较过它们。这一章把它们放在一起，回答一个具体的问题：<strong>写了这些，到底有什么东西被检查了？由谁检查，在什么时候检查？</strong></p>
 <h2 id="一个最重要的事实">一个最重要的事实<a class="anchor" href="#一个最重要的事实" aria-label="本节链接">#</a></h2>
 <p>先看一个函数：</p>
@@ -122,5 +125,7 @@ OwnerId = NewType(<span class="s">"OwnerId"</span>, <span class="b">int</span>)
   <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#一个最重要的事实">一个最重要的事实</a></li><li><a href="#场景-宠物医院预约">场景：宠物医院预约</a></li><li><a href="#newtype-只给类型检查器看的区分">NewType：只给类型检查器看的区分</a></li><li><a href="#dataclass-结构-不是校验">dataclass：结构，不是校验</a></li><li><a href="#protocol-结构化的接口">Protocol：结构化的接口</a></li><li><a href="#abc-运行时强制实现">ABC：运行时强制实现</a></li><li><a href="#typeddict-给字典的结构写说明">TypedDict：给字典的结构写说明</a></li><li><a href="#汇总-谁在什么时候检查什么">汇总：谁在什么时候检查什么</a></li><li><a href="#不为类型而类型">不为类型而类型</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-extra.js"></script>
 </body>
 </html>

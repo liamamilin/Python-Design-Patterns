@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#16212e">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/book.css">
+<link rel="stylesheet" href="../assets/toys.css">
 <script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body data-root="../">
@@ -18,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -37,6 +39,7 @@
 <p class="kicker">第五部分 · 回到 Python</p>
 <h1>第 31 章　简单代码与模式代码的取舍</h1>
 <blockquote><p>本章要回答：面对同一个需求，一个直白的函数和一套“灵活”的结构，怎样比较？比较的依据是什么，而不是什么？</p></blockquote>
+<div data-toy="ch31"></div>
 <p>前面的每一章都在问“什么时候不该用”。这一章把这些零散的判断收拢起来：用一个小例子，把两种写法放在一起，从可读性、变化的位置、状态、副作用、测试和团队维护几个角度逐一比较。目的不是得出“简单永远更好”或“模式永远更好”，而是练习<strong>怎样比较</strong>。</p>
 <h2 id="眼前的任务">眼前的任务<a class="anchor" href="#眼前的任务" aria-label="本节链接">#</a></h2>
 <p><a href="../part-01/01-data-and-processing.html">第 01 章</a>的练习里说过：积分规则变得很多、而且经常增减时，才值得把它们单独组织起来。现在，一家连锁咖啡店的积分规则是这样的：</p>
@@ -120,5 +123,7 @@ RULES: <span class="b">list</span>[Rule] = [wednesday_double, gold_card, birthda
   <nav class="pagetoc" aria-label="本页内容"><p>本页内容</p><ul><li><a href="#眼前的任务">眼前的任务</a></li><li><a href="#写法一-一个函数">写法一：一个函数</a></li><li><a href="#写法二-一组规则">写法二：一组规则</a></li><li><a href="#逐项比较">逐项比较</a></li><li><a href="#汇总">汇总</a></li><li><a href="#几个不该用的比较依据">几个不该用的比较依据</a></li><li><a href="#小结">小结</a></li><li><a href="#练习">练习</a></li></ul></nav>
 </div>
 <script src="../assets/book.js"></script>
+<script src="../assets/toys-core.js"></script>
+<script src="../assets/toys-extra.js"></script>
 </body>
 </html>

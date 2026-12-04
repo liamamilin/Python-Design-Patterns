@@ -19,6 +19,7 @@
   </button>
   <a class="brand" href="../index.html">Python 设计模式<span>：从问题到方案</span></a>
   <a class="guide" href="../../playground/index.html">🎮 交互实验室</a>
+  <a class="guide" href="../../quiz/index.html" style="margin-left:0">🧪 体检</a>
   <a class="guide" href="../../index.html" style="margin-left:0">导读</a>
   <button class="theme" type="button" aria-label="切换深浅色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
@@ -119,6 +120,13 @@ atom := 数字 | "字符串" | 字段名 | "(" expr ")"</code></pre></div>
 <p>错误信息也是给老师看的：“这里应该是 )，实际是 结尾”“没有这个字段：专业”“不能比较 2 和 '二' 的大小”（测试 <code>test_friendly_errors</code>）。</p>
 <h3 id="角色对照">角色对照<a class="anchor" href="#角色对照" aria-label="本节链接">#</a></h3>
 <div class="table"><table><thead><tr><th>GoF 角色</th><th>本例</th><th>职责</th></tr></thead><tbody><tr><td data-label="GoF 角色">抽象表达式（AbstractExpression）</td><td data-label="本例"><code>Expr</code> 协议</td><td data-label="职责">声明 <code>evaluate</code></td></tr><tr><td data-label="GoF 角色">终结符表达式（TerminalExpression）</td><td data-label="本例"><code>Literal</code>、<code>Field</code></td><td data-label="职责">语法中不能再分解的部分</td></tr><tr><td data-label="GoF 角色">非终结符表达式（NonterminalExpression）</td><td data-label="本例"><code>Compare</code>、<code>And</code>、<code>Or</code>、<code>Not</code></td><td data-label="职责">由其他表达式组成，递归求值</td></tr><tr><td data-label="GoF 角色">上下文（Context）</td><td data-label="本例">学生信息字典</td><td data-label="职责">求值时需要的外部数据</td></tr><tr><td data-label="GoF 角色">客户（Client）</td><td data-label="本例"><code>compile_rule</code> 及调用方</td><td data-label="职责">构造（解析出）表达式树并求值</td></tr></tbody></table></div>
+<p>下图展示了受控规则语言如何通过语法树（AST）递归求值，彻底绕开危险的 <code>eval</code>：</p>
+<figure class="diagram"><pre class="mermaid">flowchart TB
+    R["规则文本：age &gt;= 18 and city == '上海'"] --&gt; N1["AndExpr"]
+    N1 --&gt; N2["CompareExpr&lt;br/&gt;age &gt;= 18"]
+    N1 --&gt; N3["CompareExpr&lt;br/&gt;city == '上海'"]
+    N2 --&gt; V["传入申请人字典 env&lt;br/&gt;安全递归求值 → True / False"]
+    N3 --&gt; V</pre></figure>
 <h2 id="代价与边界">代价与边界<a class="anchor" href="#代价与边界" aria-label="本节链接">#</a></h2>
 <ul><li><strong>你在设计一门语言。</strong> 语法、优先级、错误信息、类型规则，全都要自己定义、自己测试。老师会问：“能不能写 <code>年级 在 [2, 3] 中</code>？”“能不能不区分大小写？”每一个“能不能”都是一次语言设计。</li><li><strong>语法一复杂，类和解析器都会膨胀。</strong> GoF 原书也指出，解释器模式适合<strong>简单的</strong>文法。如果规则语言需要变量、函数、循环，就应该使用专门的解析工具，或者换一种方案。</li><li><strong>性能一般。</strong> 每次求值都要遍历整棵树。对报名资格这样的规则，完全够用；对每秒要计算几百万次的规则，可能需要别的做法。</li><li><strong>安全来自语言本身的“小”。</strong> 解释器之所以安全，是因为语言里没有危险的操作。每给语言加一个功能，都要重新想一想它会不会被滥用，比如“允许调用几个函数”就要限定是哪几个、参数是什么。</li></ul>
 <p><strong>什么时候不该用</strong>：规则的种类是固定的几种，只是参数不同。比如资格永远是“年级不低于 N，并且属于这几个学院之一”，那就做一个表单：一个年级下拉框，一组学院复选框。表单比任何语言都更容易使用，也更不容易出错。只有当规则的<strong>结构</strong>本身需要由使用者自由组合时，才需要一门语言。</p>
@@ -163,5 +171,7 @@ atom := 数字 | "字符串" | 字段名 | "(" expr ")"</code></pre></div>
 <script src="../assets/book.js"></script>
 <script src="../assets/toys-core.js"></script>
 <script src="../assets/toys-part2.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../assets/diagrams.js"></script>
 </body>
 </html>
